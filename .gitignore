@@ -13,6 +13,11 @@ backend/.env
 # Runtime User Data
 backend/data/uploads/*
 backend/data/results/*
+backend/data/private_assets/*
+backend/data/feedback/*
+backend/data/events/*
+backend/data/traces/*
+backend/data/benchmark/*
 !backend/data/uploads/.gitkeep
 !backend/data/results/.gitkeep
 

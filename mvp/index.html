@@ -3,26 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>STYLEAI · 探索属于你的个人风格坐标</title>
+  <title>STYLEAI · 男士个人形象改造与理发师沟通卡</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+SC:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=20261118-2">
+  <link rel="stylesheet" href="./styles.css?v=20261202-v2">
 </head>
 <body>
   <div class="page-shell">
     <header class="navbar">
       <a class="brand" href="#home" data-nav="home">S T Y L E A I</a>
       <nav class="nav-links" aria-label="主导航">
-        <a href="#home" data-nav="home" class="is-current">风格诊断</a>
-        <a href="#system-guide" id="nav-guide">8 大风格体系</a>
+        <a href="#home" data-nav="home" class="is-current">形象改造</a>
+        <a href="#system-guide" id="nav-guide">三阶改造逻辑</a>
         <button class="nav-link-btn" id="demo-report-btn" type="button">示例报告</button>
       </nav>
       <div class="nav-actions">
         <button class="ghost-btn" id="history-button" type="button">
           历史记录 <span class="count-pill" id="history-count" hidden>0</span>
         </button>
-        <button class="solid-btn sm" id="nav-start-btn" type="button">开始测试</button>
+        <button class="solid-btn sm" id="nav-start-btn" type="button">开始改造</button>
       </div>
     </header>
 
@@ -32,10 +32,10 @@
         <div class="hero-card">
           <div class="hero-grid">
             <div class="hero-copy">
-              <p class="eyebrow">PERSONAL STYLE POWERED BY AI</p>
-              <h1>Find Your<br><span>Style Identity</span></h1>
+              <p class="eyebrow">MENS PERSONAL MAKEOVER · AI STYLING STUDIO</p>
+              <h1>Same You,<br><span>A Sharper Look</span></h1>
               <p class="lede">
-                上传一张自然正脸照，客观解析面部轮廓、五官量感与发质特征，从 8 大风格体系中为你动态组合 4 套专属造型方案。
+                上传一张清晰的单人正面或半身照。我们不做颜值打分，也不套用千篇一律的模板——在完整保留你本人五官与气质的基础上，一次规划「日常升级 / 气质进阶 / 潜力突破」三套整体造型与可直接带去理发店的 Tony 沟通卡。
               </p>
 
               <!-- Inline Upload & Preferences Studio -->
@@ -50,11 +50,11 @@
                       <circle cx="12" cy="12.75" r="3.5"/>
                     </svg>
                   </span>
-                  <strong>上传你的正脸或半身照</strong>
-                  <small>点击选择或拖拽图片至此 · 支持 JPG / PNG / WebP，最大 10MB</small>
+                  <strong>上传一张单人正面或半身照</strong>
+                  <small>点击选择或拖拽至此 · 建议自然光无遮挡 · 支持 JPG / PNG / WebP（最大 10MB）</small>
                 </label>
 
-                <!-- State B: Photo Selected + Inline Goal & Strength Controls -->
+                <!-- State B: Photo Selected + Inline Goal, Cohort & Consent Controls -->
                 <div class="studio-config" id="studio-config" hidden>
                   <div class="selected-photo-row">
                     <div class="thumb-wrap">
@@ -63,7 +63,7 @@
                     <div class="selected-meta">
                       <span class="ready-badge">PHOTO READY · 已就绪</span>
                       <strong id="photo-filename">已选择人像照片</strong>
-                      <small>光线自然、五官清晰的正脸照可获得更精准的量感分析</small>
+                      <small>保持面部与当前发型清晰可见，可获得更真实的改造效果图</small>
                       <div class="thumb-actions">
                         <button class="text-btn" id="reselect-photo" type="button">更换照片</button>
                         <span class="dot">·</span>
@@ -76,35 +76,41 @@
 
                   <div class="config-group">
                     <div class="config-label">
-                      <span>你希望整体气质更偏向</span>
-                      <small>GOAL PREFERENCE</small>
+                      <span>本次最想实现的变化</span>
+                      <small>MAKEOVER GOAL</small>
                     </div>
-                    <div class="goal-pills" role="radiogroup" aria-label="风格诉求">
-                      <button class="goal-pill active" data-goal="更清爽" type="button">更清爽</button>
-                      <button class="goal-pill" data-goal="更成熟" type="button">更成熟</button>
-                      <button class="goal-pill" data-goal="更有氛围" type="button">更有氛围</button>
-                      <button class="goal-pill" data-goal="让 AI 推荐" type="button">让 AI 推荐</button>
+                    <div class="goal-pills v2-goal-grid" role="radiogroup" aria-label="改造目标">
+                      <button class="goal-pill active" data-goal="clean" type="button">变得干净清爽</button>
+                      <button class="goal-pill" data-goal="mature" type="button">变得成熟有气质</button>
+                      <button class="goal-pill" data-goal="breakthrough" type="button">明显改变现在的形象</button>
+                      <button class="goal-pill" data-goal="discover" type="button">帮我发现潜力</button>
                     </div>
                   </div>
 
                   <div class="config-group">
                     <div class="config-label">
-                      <span>接受改变的幅度</span>
-                      <b id="strength-label">自然克制 · 3/5</b>
+                      <span>你目前处于哪个阶段？（选填）</span>
+                      <small>OPTIONAL COHORT</small>
                     </div>
-                    <input class=" editorial-range" id="strength" type="range" min="1" max="5" value="3">
-                    <div class="range-ticks">
-                      <span>日常微调</span>
-                      <span>适度焕新</span>
-                      <span>先锋探索</span>
+                    <div class="cohort-pills" role="radiogroup" aria-label="阶段自述">
+                      <button class="cohort-pill active" data-cohort="unknown" type="button">暂不填写</button>
+                      <button class="cohort-pill" data-cohort="active_makeover" type="button">近期准备改造</button>
+                      <button class="cohort-pill" data-cohort="style_explorer" type="button">先看看潜力</button>
                     </div>
                   </div>
+
+                  <label class="consent-box" for="consent-checkbox">
+                    <input type="checkbox" id="consent-checkbox">
+                    <span>
+                      我已知晓并同意：上传的照片仅用于本次第三方 AI 造型分析与效果图生成，默认在服务端私密保存 24 小时后自动清理，并可随时一键删除。
+                    </span>
+                  </label>
                 </div>
 
                 <p class="error-msg" id="form-error" role="alert"></p>
 
                 <button class="cta-btn" id="primary-cta" type="button">
-                  <span id="primary-cta-text">选择照片开始风格分析</span>
+                  <span id="primary-cta-text">选择照片开始形象改造</span>
                   <span class="arrow" aria-hidden="true">→</span>
                 </button>
 
@@ -114,7 +120,7 @@
                       <rect x="3" y="7" width="10" height="7" rx="1.5"/>
                       <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>
                     </svg>
-                    照片仅用于本次分析，支持一键删除
+                    私有凭据访问 · 不公开展示 · 支持随时一键删除
                   </span>
                   <button class="inline-demo-link" id="hero-demo-link" type="button">先看示例报告 →</button>
                 </div>
@@ -122,23 +128,23 @@
 
               <div class="hero-stats">
                 <div>
-                  <b>8 → 4</b>
-                  <small>精选差异化方向</small>
+                  <b>3 套方案</b>
+                  <small>日常 · 进阶 · 突破</small>
                 </div>
                 <div>
-                  <b>77 项</b>
-                  <small>动态造型组件库</small>
+                  <b>28 项组件</b>
+                  <small>精选男士造型词典</small>
                 </div>
                 <div>
-                  <b>AI 视觉</b>
-                  <small>骨相与量感解析</small>
+                  <b>Tony 卡</b>
+                  <small>可直接带去理发店</small>
                 </div>
               </div>
             </div>
 
             <div class="hero-visual">
               <div class="portrait-stage">
-                <img src="./assets/hero_model.jpg" alt="个人风格形象示例">
+                <img src="./assets/hero_model.jpg" alt="男士个人形象改造示例">
                 <div class="portrait-fade-left" aria-hidden="true"></div>
                 <div class="portrait-fade-bottom" aria-hidden="true"></div>
               </div>
@@ -148,45 +154,41 @@
           <!-- 5-Tile Texture Moodboard Strip -->
           <div class="mood-strip" aria-hidden="true">
             <div class="mood-tile rose-tile">
-              <span>STYLE LIVES<br>IN THE DETAILS</span>
-              <small>细节塑造辨识度</small>
+              <span>IDENTITY FIRST<br>ZERO TEMPLATES</span>
+              <small>像你自己，只是更出彩</small>
             </div>
             <div class="mood-tile img-tile">
               <img src="./assets/strip_botanical.jpg" alt="">
             </div>
             <div class="mood-tile stone-tile">
-              <span>CLEANER<br>CALMER<br>A BRIGHTER YOU</span>
+              <span>DAILY<br>ADVANCE<br>BREAKTHROUGH</span>
             </div>
             <div class="mood-tile img-tile">
               <img src="./assets/strip_denim.jpg" alt="">
             </div>
             <div class="mood-tile taupe-tile">
-              <span>MORE<br>THAN<br>CLOTHES</span>
+              <span>READY FOR<br>THE BARBER<br>TOMORROW</span>
             </div>
           </div>
         </div>
 
-        <!-- Below the fold: 8 Style Directions & Signature Palette -->
+        <!-- Below the fold: 3-Tier Makeover Logic & Signature Palette -->
         <section class="editorial-guide" id="system-guide">
           <div class="guide-header">
             <div>
-              <p class="eyebrow">HOW IT WORKS · 动态造型逻辑</p>
-              <h2>8 大风格基底，<em>千人千面的组件组合</em></h2>
+              <p class="eyebrow">HOW IT WORKS · 三阶男士改造方法论</p>
+              <h2>保留本人身份，<em>拉开三档清晰视觉跨度</em></h2>
             </div>
             <p class="guide-desc">
-              我们拒绝千篇一律的固定模板。每次分析先提取你的面部轮廓与视觉重心，再从 8 个风格基底中挑选最具层次对比的 4 个方向，从发型、发色、镜框到穿搭逐一动态配比。
+              先如实观察你当前的发型结构、镜框重量与近脸上衣，再根据你选择的改造目标，组合三套真正有区别、且至少有一套明天就能落地的整体形象方案。
             </p>
           </div>
 
           <div class="direction-chips">
-            <div class="dir-chip"><b>01 · 韩系 Clean</b><span>清爽 · 少年感 · 精致</span></div>
-            <div class="dir-chip"><b>02 · 轻熟利落</b><span>成熟 · 结构感 · 可靠</span></div>
-            <div class="dir-chip"><b>03 · City Boy</b><span>松弛 · 文艺 · 自然层次</span></div>
-            <div class="dir-chip"><b>04 · 清爽休闲</b><span>干净 · 易打理 · 亲和</span></div>
-            <div class="dir-chip"><b>05 · 极简质感</b><span>克制 · 沉稳 · 现代廓形</span></div>
-            <div class="dir-chip"><b>06 · 温柔柔和</b><span>暖感 · 柔和 · 低攻击性</span></div>
-            <div class="dir-chip"><b>07 · 都市酷感</b><span>锋利 · 时髦 · 立体张力</span></div>
-            <div class="dir-chip"><b>08 · 经典精致</b><span>绅士 · 耐看 · 隽永剪裁</span></div>
+            <div class="dir-chip"><b>01 · 日常升级 Daily</b><span>保留现有基础 · 利落干净 · 最低落地门槛</span></div>
+            <div class="dir-chip"><b>02 · 气质进阶 Advance</b><span>发型 × 镜框 × 领口联动 · 显著提升完成度</span></div>
+            <div class="dir-chip"><b>03 · 潜力突破 Breakthrough</b><span>清晰视觉反差 · 拓展形象边界 · 尊重发长现实</span></div>
+            <div class="dir-chip"><b>04 · 理发师沟通卡 Tony Brief</b><span>顶部/两侧/刘海/后部/打理/确认 · 一键存图带去理发店</span></div>
           </div>
 
           <div class="palette-showcase">
@@ -205,7 +207,7 @@
             </div>
             <div class="palette-editorial-note">
               <h3>Personal Style Comes<br>To Life In Detail.</h3>
-              <p>SAME YOU · A BRIGHTER LOOK</p>
+              <p>SAME YOU · A SHARPER LOOK</p>
             </div>
             <div class="palette-textures" aria-hidden="true">
               <img src="./assets/strip_botanical.jpg" alt="">
@@ -228,22 +230,45 @@
             <span class="corner br"></span>
           </div>
           <div class="loading-info">
-            <p class="eyebrow">AI STYLE ANALYSIS IN PROGRESS</p>
-            <h2 id="loading-title">正在提取面部与发质特征</h2>
-            <p class="loading-sub" id="loading-subtitle">客观读取脸型轮廓、五官视觉量感与对比度</p>
+            <p class="eyebrow">AI MAKEOVER PLANNING IN PROGRESS</p>
+            <h2 id="loading-title">正在诊断当前造型基础</h2>
+            <p class="loading-sub" id="loading-subtitle">观察发型结构、可见发长、镜框重量与近脸上衣，规划三套差异化方案</p>
 
             <div class="progress-track">
               <div class="progress-fill" id="progress"></div>
             </div>
 
             <div class="step-indicators">
-              <span class="active"><i>01</i> 画质检测</span>
-              <span><i>02</i> 骨相量感</span>
-              <span><i>03</i> 8选4匹配</span>
-              <span><i>04</i> 方案生成</span>
+              <span class="active"><i>01</i> 照片校验</span>
+              <span><i>02</i> 诊断规划</span>
+              <span><i>03</i> 并发生图</span>
+              <span><i>04</i> 质感质检</span>
             </div>
 
             <button class="ghost-btn bordered" id="cancel-btn" type="button">取消分析并返回</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2.5: PHOTO UNUSABLE RE-UPLOAD GUIDANCE -->
+      <section class="screen unusable-screen" data-screen="unusable">
+        <div class="unusable-panel">
+          <div class="unusable-thumb">
+            <img id="unusable-photo" alt="待重拍的照片预览">
+          </div>
+          <div class="unusable-info">
+            <p class="eyebrow">PHOTO QUALITY CHECK · 建议更换照片</p>
+            <h2>这张照片暂时无法完成准确分析</h2>
+            <p class="unusable-summary" id="unusable-summary"></p>
+            <ul class="unusable-reasons" id="unusable-reasons"></ul>
+            <div class="unusable-tips">
+              <strong>更容易出好效果的拍照建议：</strong>
+              <span>单人正面或微侧半身 · 露出额头/发际线与当前发型轮廓 · 自然室内光或窗边光 · 避免多人同框、口罩墨镜遮挡或强滤镜</span>
+            </div>
+            <div class="unusable-actions">
+              <button class="solid-btn" id="unusable-reupload-btn" type="button">重新上传清晰单人照</button>
+              <button class="ghost-btn bordered" id="unusable-home-btn" type="button">返回首页</button>
+            </div>
           </div>
         </div>
       </section>
@@ -253,69 +278,196 @@
         <div class="results-container">
           <div class="results-topbar">
             <div>
-              <p class="eyebrow" id="results-eyebrow">YOUR PERSONAL RESULTS · 个人风格诊断报告</p>
-              <h2>Your Style<br><span>Identity</span></h2>
+              <p class="eyebrow" id="results-eyebrow">YOUR MAKEOVER BLUEPRINT · 男士形象改造报告</p>
+              <h2>Your Makeover<br><span>Blueprint</span></h2>
             </div>
             <div class="results-aside">
-              <div class="script-quote" aria-hidden="true">Same You,<br>A Brighter Look</div>
+              <div class="script-quote" aria-hidden="true">Same You,<br>A Sharper Look</div>
               <div class="result-toolbar">
-                <button class="pill-action" id="copy-btn" type="button">复制摘要</button>
-                <button class="pill-action" id="download-btn" type="button">导出 JSON</button>
+                <button class="pill-action" id="copy-btn" type="button">复制文字摘要</button>
                 <button class="solid-btn sm" id="retest-btn" type="button">重新上传测试</button>
               </div>
             </div>
           </div>
 
-          <!-- Primary Identity Banner & Extracted Profile -->
+          <!-- Mock / Progressive / Partial Status Banners -->
+          <div class="status-banner mock-banner" id="mock-banner" hidden>
+            <strong>离线模拟模式（Mock）</strong>
+            <span>当前诊断与方案来自本地离线调试逻辑，不代表真实视觉模型输出。</span>
+          </div>
+
+          <div class="status-banner progressive-banner" id="progressive-banner" hidden>
+            <div class="progressive-copy">
+              <strong id="progressive-title">三套规划已就绪，正在后台并行生成效果图…</strong>
+              <span id="progressive-sub">你可以先阅读下方诊断与理发师沟通卡，效果图完成后会自动刷新展示。</span>
+            </div>
+            <div class="progressive-actions">
+              <span class="progressive-pct" id="progressive-pct">40%</span>
+              <button class="ghost-btn bordered sm-btn" id="progressive-cancel-btn" type="button" hidden>停止生成</button>
+            </div>
+          </div>
+
+          <!-- Diagnosis Summary Banner -->
           <div class="identity-banner">
             <div class="identity-primary">
-              <span class="olive-pill" id="primary-style-pill">首选风格</span>
-              <span class="identity-vibes" id="primary-vibes">REFINED · VERSATILE · CONFIDENT</span>
+              <span class="olive-pill" id="primary-style-pill">主推方向</span>
+              <span class="identity-vibes" id="primary-vibes"></span>
             </div>
-            <p class="identity-summary" id="profile-note"></p>
-            <div class="profile-chips" id="profile-tags"></div>
+            <p class="identity-summary" id="diagnosis-summary"></p>
+            <div class="observations-grid" id="diagnosis-observations"></div>
+            <div class="diagnosis-meta-row">
+              <div class="profile-chips" id="diagnosis-strengths"></div>
+            </div>
+            <div class="limitations-box" id="diagnosis-limitations" hidden></div>
           </div>
 
-          <!-- 4 Differentiated Style Direction Cards -->
+          <!-- 3 Differentiated Makeover Plan Cards -->
           <div class="section-caption">
-            <span>CURATED STYLE DIRECTIONS · 为你定制的 4 组差异化方向（点击卡片可切换下方配色与单品拆解）</span>
+            <span>THREE MAKEOVER TIERS · 为你定制的 3 套差异化改造方案（点击卡片可切换下方详单与 Tony 沟通卡）</span>
           </div>
-          <div class="plans-grid" id="plans-grid"></div>
+          <div class="plans-grid v2-three-col" id="plans-grid"></div>
 
-          <!-- Dual Panel: Color Palette + Style Keywords (Synced with Active Card) -->
+          <!-- Canvas Export Bar -->
+          <div class="export-bar" id="export-bar">
+            <div class="export-copy">
+              <span class="mini-eyebrow">EXPORT CARDS · 本地高清画布导出（不上传第三方）</span>
+              <strong id="export-hint">保存对比图发给朋友参谋，或直接带理发师沟通卡进店</strong>
+            </div>
+            <div class="export-actions">
+              <button class="pill-action" id="export-comparison-btn" type="button">导出高清对比图</button>
+              <button class="pill-action" id="export-decision-btn" type="button">导出好友决策卡</button>
+              <button class="solid-btn sm" id="export-barber-btn" type="button">导出理发师沟通卡</button>
+            </div>
+          </div>
+          <p class="error-msg export-error" id="export-error" role="alert"></p>
+
+          <!-- Dual Panel: Palette + Feasibility & Addressed Observations -->
           <div class="insights-grid">
             <div class="insight-card">
               <div class="insight-head">
-                <span>YOUR COLOR PALETTE · 推荐穿搭色盘</span>
-                <b id="active-palette-title">韩系 Clean</b>
+                <span>NEAR-FACE PALETTE · 推荐近脸与上衣色盘</span>
+                <b id="active-palette-title">日常升级</b>
               </div>
               <div class="dynamic-swatches" id="dynamic-swatches"></div>
             </div>
 
             <div class="insight-card">
               <div class="insight-head">
-                <span>YOUR STYLE KEYWORDS · 风格关键词</span>
-                <small id="active-position-label">PRIMARY MATCH</small>
+                <span>FEASIBILITY &amp; FOCUS · 现实可行性与解决的问题</span>
+                <span class="feasibility-badge" id="active-feasibility-badge">预计可直接尝试</span>
               </div>
-              <div class="keyword-pills" id="dynamic-keywords"></div>
+              <p class="feasibility-note" id="active-feasibility-note"></p>
+              <div class="addressed-list" id="active-addressed-list"></div>
             </div>
           </div>
 
-          <!-- 4-Component Atelier Breakdown (Hairstyle, Hair Color, Eyewear, Outfit) -->
+          <!-- 3-Component Breakdown (Hairstyle, Eyewear, Outfit) -->
           <div class="atelier-section">
             <div class="atelier-head">
               <div>
-                <span class="mini-eyebrow">STYLING RECOMMENDATIONS · 造型组件拆解</span>
-                <h3 id="atelier-title">核心单品与发型执行建议</h3>
+                <span class="mini-eyebrow">STYLING COMPONENTS · 三维造型组件拆解</span>
+                <h3 id="atelier-title">核心发型、镜框与上衣组合</h3>
               </div>
-              <span class="atelier-hint">以下参数随上方选中的风格卡片实时联动</span>
+              <span class="atelier-hint">随上方选中的方案实时联动</span>
             </div>
-            <div class="atelier-grid" id="atelier-grid"></div>
+            <div class="atelier-grid v2-three-col" id="atelier-grid"></div>
           </div>
 
+          <!-- Barber Card (Tony Brief) + Action Steps -->
+          <div class="execution-grid">
+            <section class="execution-card barber-card-panel">
+              <div class="execution-head">
+                <div>
+                  <span class="mini-eyebrow">BARBER BRIEF · 理发师沟通卡</span>
+                  <h3 id="barber-card-title">到店沟通要点</h3>
+                </div>
+                <button class="pill-action sm-btn" id="copy-barber-btn" type="button">复制理发师话术</button>
+              </div>
+              <div class="barber-rows" id="barber-rows"></div>
+            </section>
+
+            <section class="execution-card action-steps-panel">
+              <div class="execution-head">
+                <div>
+                  <span class="mini-eyebrow">ACTION ROADMAP · 分步落地行动线</span>
+                  <h3>建议按顺序这样尝试</h3>
+                </div>
+              </div>
+              <ol class="action-steps-list" id="action-steps-list"></ol>
+            </section>
+          </div>
+
+          <!-- Lightweight Subjective Feedback Form (Hidden in Demo or while still processing) -->
+          <section class="feedback-panel" id="feedback-panel" hidden>
+            <div class="feedback-head">
+              <div>
+                <span class="mini-eyebrow">BETA FEEDBACK · 15 秒真实反馈</span>
+                <h3>这组改造对你真的有帮助吗？</h3>
+              </div>
+              <span class="feedback-status-pill" id="feedback-status-pill" hidden>已收到反馈</span>
+            </div>
+
+            <form id="feedback-form" class="feedback-form">
+              <div class="fb-question">
+                <label class="fb-label">1. 效果图看起来还像你自己吗？</label>
+                <div class="fb-options" data-fb-group="identity">
+                  <button type="button" class="fb-pill" data-value="same_person">很像我自己</button>
+                  <button type="button" class="fb-pill" data-value="some_difference">略有变化但能认出</button>
+                  <button type="button" class="fb-pill" data-value="not_me">不太像本人</button>
+                </div>
+              </div>
+
+              <div class="fb-question">
+                <label class="fb-label">2. 三套方案里，你最喜欢哪套效果？</label>
+                <div class="fb-options" id="fb-favorite-options" data-fb-group="favorite_plan_id"></div>
+              </div>
+
+              <div class="fb-question">
+                <label class="fb-label">3. 如果明天去理发店，你真敢拿哪套去剪？</label>
+                <div class="fb-options" id="fb-try-options" data-fb-group="try_plan_id"></div>
+              </div>
+
+              <div class="fb-question">
+                <label class="fb-label">4. 有没有带来「原来我还能这样」的惊喜感？</label>
+                <div class="fb-options" data-fb-group="surprise">
+                  <button type="button" class="fb-pill" data-value="strong">很有惊喜</button>
+                  <button type="button" class="fb-pill" data-value="some">有一定启发</button>
+                  <button type="button" class="fb-pill" data-value="none">比较普通</button>
+                </div>
+              </div>
+
+              <div class="fb-question">
+                <label class="fb-label">5. 哪里最让你扣分？（可多选）</label>
+                <div class="fb-options fb-multi" data-fb-multi="issues">
+                  <button type="button" class="fb-pill" data-value="identity_drift">脸不像本人</button>
+                  <button type="button" class="fb-pill" data-value="unattractive">效果不好看</button>
+                  <button type="button" class="fb-pill" data-value="too_generic">造型偏模板化</button>
+                  <button type="button" class="fb-pill" data-value="too_similar">三套太像了</button>
+                  <button type="button" class="fb-pill" data-value="unrealistic">现实难落地</button>
+                  <button type="button" class="fb-pill" data-value="analysis_wrong">诊断不准确</button>
+                  <button type="button" class="fb-pill" data-value="unclear_instructions">Tony 建议不够具体</button>
+                  <button type="button" class="fb-pill" data-value="other">其他</button>
+                </div>
+              </div>
+
+              <div class="fb-question">
+                <label class="fb-label" for="fb-comment">6. 还有什么想吐槽或希望改进的？（选填，500 字以内）</label>
+                <textarea id="fb-comment" class="fb-textarea" maxlength="500" rows="2" placeholder="例如：镜框稍微厚了一点 / 希望看到更短一点的寸头方向…"></textarea>
+              </div>
+
+              <div class="fb-submit-row">
+                <p class="error-msg fb-error" id="fb-error" role="alert"></p>
+                <button class="solid-btn" id="feedback-submit-btn" type="submit">提交反馈</button>
+              </div>
+            </form>
+          </section>
+
           <div class="results-footer">
-            <span class="disclaimer">本报告基于单张平面照片的视觉比例与发质特征保守推算，仅作个人日常造型探索参考。</span>
-            <button class="danger-link" id="delete-result" type="button">删除本次结果与服务端照片</button>
+            <span class="disclaimer">效果图由 AI 基于单张照片模拟生成，用于展示风格方向；实际剪裁与穿搭请结合真实发质、发旋与头型与理发师现场确认。</span>
+            <div class="footer-right">
+              <span class="error-msg delete-error" id="delete-error" role="alert"></span>
+              <button class="danger-link" id="delete-result" type="button">删除本次结果与服务端照片</button>
+            </div>
           </div>
         </div>
       </section>
@@ -326,14 +478,15 @@
   <dialog id="history-dialog">
     <div class="dialog-head">
       <div>
-        <p class="mini-eyebrow">SAVED REPORTS</p>
-        <h2>历史风格报告</h2>
+        <p class="mini-eyebrow">SAVED REPORTS · 24H PRIVATE ACCESS</p>
+        <h2>历史改造报告</h2>
       </div>
       <button class="close-btn" id="close-history" type="button" aria-label="关闭">×</button>
     </div>
+    <p class="error-msg history-error" id="history-error" role="alert"></p>
     <div class="history-body" id="history-list"></div>
   </dialog>
 
-  <script src="./app.js?v=20261118-2"></script>
+  <script src="./app.js?v=20261202-v2"></script>
 </body>
 </html>

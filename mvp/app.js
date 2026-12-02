@@ -1,290 +1,280 @@
 (() => {
   const DEFAULT_LOCAL_API = 'http://127.0.0.1:8000';
-  const HISTORY_KEY = 'style-ai-history-v3';
+  const HISTORY_KEY = 'style-ai-history-v4';
   const JOB_ID_RE = /^[a-f0-9]{32}$/i;
-  const MAX_POLL_DURATION_MS = 180000;
-  const MAX_TRANSIENT_ERRORS = 3;
+  const MAX_POLL_DURATION_MS = 330000;
+  const MAX_TRANSIENT_ERRORS = 4;
 
-  const POSITION_ZH = {
-    most_suitable: '最适合你 · PRIMARY',
-    more_mature: '轻熟进阶 · MATURE',
-    softer_relaxed: '松弛亲和 · RELAXED',
-    exploration: '风格探索 · EXPLORE',
+  const PLAN_TIER_META = {
+    daily: { index: '01', zh: '日常升级', en: 'DAILY UPGRADE' },
+    advance: { index: '02', zh: '气质进阶', en: 'STYLE ADVANCE' },
+    breakthrough: { index: '03', zh: '潜力突破', en: 'BREAKTHROUGH' },
   };
 
-  const FACE_SHAPE_ZH = {
-    oval: '鹅蛋脸',
-    round: '偏圆润脸型',
-    square: '方正下颌',
-    oblong: '修长脸型',
-    heart: '心形轮廓',
-    square_oval: '方圆适中',
+  const GOAL_ZH = {
+    clean: '变得干净清爽',
+    mature: '变得成熟有气质',
+    breakthrough: '明显改变现在的形象',
+    discover: '帮我发现潜力',
   };
 
-  const LEVEL_ZH = {
-    low: '偏柔和',
-    subtle: '轻柔',
-    soft: '柔和',
-    medium: '均衡适中',
-    medium_high: '适中偏强',
-    high: '立体鲜明',
-    strong: '存在感强',
+  const OBS_ID_ZH = {
+    obs_1: '观察 01',
+    obs_2: '观察 02',
+    obs_3: '观察 03',
   };
 
-  const HAIR_LENGTH_ZH = {
-    short: '短发',
-    medium: '中短发',
-    long: '中长发',
+  const FEASIBILITY_META = {
+    ready_now: { label: '预计可直接尝试', cls: 'ready_now' },
+    needs_growth: { label: '需先蓄发再剪', cls: 'needs_growth' },
+    needs_confirmation: { label: '需到店确认发质/发长', cls: 'needs_confirmation' },
   };
 
-  const LIMITATION_ZH = {
-    warm_lighting: '暖色室内光可能轻微影响肤色冷暖判断',
-    no_full_body: '仅半身/面部入镜，穿搭比例按头肩比推算',
+  const BUDGET_ZH = {
+    free: '零额外花费',
+    low: '低成本优先',
+    medium: '中等预算',
+    high: '进阶投入',
+    unknown: '按需评估',
   };
 
-  const COMPONENT_CATEGORY_ZH = {
-    hairstyle: '发型设计',
-    hair_color: '推荐发色',
-    eyewear: '镜框修饰',
-    outfit: '核心穿搭',
+  const IMAGE_STATUS_COPY = {
+    pending: ['排队准备中', '即将为你合成保留本人五官的效果图'],
+    generating: ['正在生成效果图…', '保持你的面部轮廓，只调整发型、镜框与上衣'],
+    checking: ['正在进行一致性检查…', '核验身份保持、镜框自然度与画面完整度'],
+    retrying: ['正在优化重绘…', '检测到细节偏差，已自动重试提升自然度'],
+    failed: ['效果图暂未生成', '下方诊断、组件拆解与理发师沟通卡仍可正常使用'],
+    skipped: ['未开启效果图生成', '当前仅展示诊断、方案搭配与理发师沟通卡'],
+    cancelled: ['已停止生成', '你已取消剩余效果图的生成任务'],
   };
 
-  const COMPONENT_ZH = {
-    korean_layered_middle_part: '韩系轻层次中分',
-    soft_curtain: '柔和八字刘海',
-    light_choppy_fringe: '轻薄碎刘海',
-    textured_side_part: '纹理三七侧分',
-    soft_exposed_forehead: '自然露额短发',
-    classic_side_part: '经典二八侧分',
-    long_korean_layers: '韩系中长层次发',
-    relaxed_middle_part: '松弛感自然中分',
-    soft_wavy_layers: '微卷松弛层次发',
-    short_textured_crop: '清爽纹理短碎发',
-    clean_short_layers: '利落层次短发',
-    clean_middle_part: '利落净面中分',
-    controlled_side_part: '克制收拢侧分',
-    minimal_short_cut: '极简干练短发',
-    soft_middle_part: '柔和蓬松中分',
-    light_wavy_fringe: '空气微卷刘海',
-    natural_layers: '自然顺滑层次发',
-    textured_exposed_forehead: '立体露额纹理发',
-    sharp_short_layers: '利落锋感短层次',
-    wet_texture_part: '微湿感线条分界',
-    soft_slick_back: '柔和半背头',
-    clean_exposed_forehead: '干净露额绅士短发',
-    natural_black: '自然黑发',
-    deep_brown: '深棕发色',
-    soft_dark_brown: '柔和暗棕',
-    dark_brown: '低调深褐',
-    cool_black: '冷调黑茶',
-    deep_ash_brown: '深灰棕',
-    soft_black: '雾感柔黑',
-    natural_brown: '自然暖棕',
-    muted_brown: '低饱和雾棕',
-    blue_black: '蓝调冷黑',
-    dark_ash: '暗灰冷棕',
-    thin_gunmetal_soft_square: '枪灰细框方圆镜',
-    clear_gray_frame: '透灰轻感镜框',
-    none: '无镜框（清爽露眉眼）',
-    thin_rectangular_titanium: '极细钛金属矩形镜',
-    gunmetal_frame: '枪灰半正式镜框',
-    browline: '经典眉线框眼镜',
-    thin_silver_round_square: '细银圆方框眼镜',
-    transparent_gray: '透明灰板材框',
-    light_titanium: '轻量原色钛框',
-    simple_thin_frame: '简约细金属镜框',
-    thin_titanium: '极简钛金属细框',
-    frameless: '无框轻量眼镜',
-    minimal_rectangular: '极简窄矩形镜框',
-    transparent_frame: '透明清爽镜框',
-    thin_round_square: '细边微圆方框',
-    light_silver: '浅银细边镜框',
-    dark_rectangular: '深色窄框造型镜',
-    sharp_metal_frame: '棱角金属镜框',
-    fashion_browline: '先锋感眉线镜框',
-    thin_gold_titanium: '细金钛金属镜框',
-    classic_rectangular: '经典窄长方框镜',
-    clean_gray_white: '灰白清爽叠穿',
-    minimal_navy: '极简藏青衬衫领',
-    light_knit: '浅色细针织衫',
-    structured_charcoal: '炭灰挺括外套',
-    clean_navy: '利落深蓝休闲西装',
-    knit_polo: '质感针织 Polo',
-    cream_olive_relaxed: '米白橄榄绿松弛叠穿',
-    cardigan_layers: '宽松开衫层次穿搭',
-    muted_blue_oxford: '低饱和蓝牛津纺衬衫',
-    plain_white_tshirt: '重磅纯白圆领 T 恤',
-    navy_sweatshirt: '藏青简约卫衣',
-    simple_jacket: '干净短款轻夹克',
-    black_white_clean: '黑白极简利落内搭',
-    charcoal_overshirt: '炭灰挺括衬衫式外套',
-    dark_navy_knit: '深藏青高密针织',
-    soft_cream_knit: '奶白柔软圆领针织',
-    cardigan: '温和宽松针织开衫',
-    muted_blue_shirt: '雾霾蓝柔软衬衫',
-    dark_jacket: '暗色立体短夹克',
-    charcoal_layered: '深灰多层次叠穿',
-    deep_blue_street: '深蓝廓形潮流外套',
-    navy_blazer: '经典藏青单西外套',
-    tailored_trousers: '垂感合体西装领型穿搭',
-  };
+  const BARBER_FIELDS = [
+    { key: 'top', label: '顶部层次 · TOP' },
+    { key: 'sides', label: '两侧收边 · SIDES' },
+    { key: 'fringe', label: '前额与刘海 · FRINGE' },
+    { key: 'back', label: '后部衔接 · BACK' },
+    { key: 'styling', label: '日常打理 · STYLING' },
+    { key: 'confirm', label: '到店前与理发师确认 · CONFIRM', full: true },
+  ];
 
-  const HAIR_COLOR_HEX = {
-    natural_black: '#1F1E1D',
-    deep_brown: '#3B2B23',
-    soft_dark_brown: '#4A382E',
-    dark_brown: '#352720',
-    cool_black: '#1C2026',
-    deep_ash_brown: '#46423E',
-    soft_black: '#2A2927',
-    natural_brown: '#5A4130',
-    muted_brown: '#56493F',
-    blue_black: '#1A2332',
-    dark_ash: '#3A3B3E',
-  };
-
-  const DIRECTION_PALETTES = {
-    korean_clean: [
-      { name: '云感奶白', hex: '#F3F1EC' },
-      { name: '雾感浅灰', hex: '#CFCBC4' },
-      { name: '静谧藏青', hex: '#2F3E52' },
-      { name: '冷调枪灰', hex: '#686D73' },
-      { name: '柔木米褐', hex: '#B9ADA0' },
-    ],
-    smart_mature: [
-      { name: '深炭羊毛', hex: '#2E3033' },
-      { name: '午夜深蓝', hex: '#233142' },
-      { name: '暖岩灰褐', hex: '#8A8379' },
-      { name: '象牙白衬衫', hex: '#F2EFE9' },
-      { name: '深棕皮革', hex: '#4B362A' },
-    ],
-    city_boy: [
-      { name: '燕麦米白', hex: '#EAE4D7' },
-      { name: '苔藓橄榄', hex: '#7A8B60' },
-      { name: '牛津雾蓝', hex: '#6F7F98' },
-      { name: '原木卡其', hex: '#C2B299' },
-      { name: '炭灰卫衣', hex: '#4B4D4F' },
-    ],
-    fresh_casual: [
-      { name: '纯净棉白', hex: '#F7F6F2' },
-      { name: '学院藏青', hex: '#2B3B54' },
-      { name: '鼠尾草绿', hex: '#A7B39F' },
-      { name: '清爽浅灰', hex: '#D6D4CE' },
-      { name: '暖沙米色', hex: '#CBBFA9' },
-    ],
-    minimalist: [
-      { name: '曜石纯黑', hex: '#1B1B1B' },
-      { name: '建筑冷灰', hex: '#7E8082' },
-      { name: '极简骨白', hex: '#F0EEE9' },
-      { name: '深海暗蓝', hex: '#242D38' },
-      { name: '冷钛银灰', hex: '#B4B7BA' },
-    ],
-    soft_gentle: [
-      { name: '暖杏羊绒', hex: '#EFE6D8' },
-      { name: '烟粉灰棕', hex: '#C9A7A1' },
-      { name: '雾霾浅蓝', hex: '#8FA1B3' },
-      { name: '燕麦驼色', hex: '#C4B199' },
-      { name: '柔和摩卡', hex: '#6E5D52' },
-    ],
-    urban_edgy: [
-      { name: '暗夜机能黑', hex: '#18191B' },
-      { name: '工业铁灰', hex: '#46494E' },
-      { name: '赤陶焦棕', hex: '#C9765E' },
-      { name: '冷钢深蓝', hex: '#2B394A' },
-      { name: '水泥冷白', hex: '#DCDAD5' },
-    ],
-    classic_refined: [
-      { name: '萨维尔藏青', hex: '#1F2D40' },
-      { name: '法兰绒灰', hex: '#656668' },
-      { name: '香槟象牙', hex: '#F3EEE3' },
-      { name: '复古橄榄', hex: '#6B7556' },
-      { name: '琥珀金棕', hex: '#7D583A' },
-    ],
-  };
+  const AI_DISCLAIMER = 'AI 模拟效果图仅供参考，用于展示改造方向；实际剪裁请结合真实发质与头型与理发师确认。';
 
   const DEMO_RESULT = {
     id: 'demo-preview',
+    pipeline_version: 'v2',
     is_demo: true,
-    goal: '让 AI 推荐',
-    strength: 3,
-    profile: {
-      face: { shape: 'square_oval', jaw_presence: 'medium', cheekbone_presence: 'medium' },
-      features: {
-        visual_weight: 'medium_high',
-        contrast: 'high',
-        softness: 'medium',
-        brow_presence: 'strong',
-        eye_presence: 'strong',
-      },
-      hair: {
-        density: 'high',
-        texture: 'straight_slight_wave',
-        length: 'medium',
-        current_style: '自然蓬松中短发',
-      },
-      photo_quality: { lighting: '柔和自然光', angle: 'front', confidence: 0.88 },
-      limitations: ['示例报告演示：上传你的正脸照片即可生成专属真实诊断'],
+    is_mock: false,
+    status: 'completed',
+    stage: 'ready',
+    progress: 100,
+    goal: 'mature',
+    cohort: 'unknown',
+    created_at: Math.floor(Date.now() / 1000),
+    completed_at: Math.floor(Date.now() / 1000),
+    expires_at: null,
+    error: null,
+    original_image_url: './assets/hero_model.jpg',
+    recommended_plan_id: 'advance',
+    recommendation_reason: '结合你希望「变得成熟有气质」的目标，气质进阶方案通过纹理侧分、轻量钛框与藏青针织 Polo 形成完整联动，提升明确且适合通勤与约会。',
+    diagnosis: {
+      photo_quality: 'usable',
+      wears_glasses: 'no',
+      hair_length: 'medium',
+      hair_texture: 'straight',
+      hair_density: 'medium',
+      summary: '你的眉眼轮廓清晰、发量基础良好，当前发型偏自然垂落，顶部层次与两侧收边略保守；适度打开额头比例并升级近脸上衣质感，整体精气神会明显提档。',
+      observations: [
+        {
+          id: 'obs_1',
+          observation: '当前顶部线条偏平顺，两侧边缘略显厚重，容易压低头顶视觉重心。',
+          opportunity: '适度收干净耳周并做出轻纹理或自然侧分，可以明显拉升轮廓利落度。',
+        },
+        {
+          id: 'obs_2',
+          observation: '近脸领口偏休闲基础，对肩颈线条和成熟气质的支撑不够明显。',
+          opportunity: '换成挺括翻领、针织 Polo 或衬衫外套结构，能立刻增加沉稳质感。',
+        },
+      ],
+      strengths: [
+        '眉眼辨识度清晰，露出部分额头后精气神提升很快',
+        '现有中短发长度足够支撑多种日常与轻熟发型变化',
+      ],
+      limitations: ['示例报告演示：上传你自己的单人正面照，即可生成专属真实改造报告'],
     },
     plans: [
       {
-        style_id: 'korean_clean',
-        name: '韩系 Clean',
-        position: 'most_suitable',
-        score: 0.92,
+        plan_id: 'daily',
+        name: '清爽纹理微调',
+        design_intent: '低打理门槛 · 立刻变干净的日常底盘',
+        visual_intent: 'clean, natural and effortless',
+        reason: '保留你原本的自然亲和感，只把两侧修干净并增加顶部轻纹理，配合重磅暖白圆领 T 恤，明天出门就能直接执行。',
+        keywords: ['清爽', '低维护', '自然'],
+        addresses: ['obs_1'],
         components: {
-          hairstyle: 'korean_layered_middle_part',
-          hair_color: 'natural_black',
-          eyewear: 'thin_gunmetal_soft_square',
-          outfit: 'clean_gray_white',
+          hairstyle: 'textured_crop',
+          eyewear: 'none',
+          outfit: 'clean_white_crew_neck',
         },
-        keywords: ['清爽', '少年感', '精致', '高适配'],
-        reason: '你的发量充沛、眉眼重心清晰，轻层次中分既能修饰额角比例，又能放大干净利落的第一眼印象。',
-        image_url: null,
+        component_details: {
+          hairstyle: {
+            name: '自然纹理短碎发',
+            tip: '顶部保留轻碎短层次，两侧自然收贴耳周，吹干后抓极少量哑光发泥即可。',
+            palette: [],
+          },
+          eyewear: {
+            name: '不戴眼镜',
+            tip: '直接展现清晰眉眼优势，保持最清爽无负担的面部留白。',
+            palette: [],
+          },
+          outfit: {
+            name: '重磅纯白圆领 T 恤',
+            tip: '重点挑领口罗纹厚实、肩线合体不松垮的版型，清爽提亮近脸气色。',
+            palette: [
+              { name: '暖白棉', hex: '#F6F5F0' },
+              { name: '浅石灰', hex: '#D8D4CC' },
+              { name: '深炭灰', hex: '#2B2B29' },
+            ],
+          },
+        },
+        feasibility: {
+          status: 'ready_now',
+          note: '当前可见发长已足够，理发店一次修剪即可直接达成。',
+        },
+        barber_card: {
+          title: '自然纹理短碎发',
+          top: '顶部保留自然碎剪层次，略去厚重感，吹干后能抓出轻空气纹理即可。',
+          sides: '两侧及鬓角做干净渐薄贴合，不要剃得过白，与顶部自然过渡。',
+          fringe: '前额修轻薄微碎短刘海，自然露出一小段眉骨线条，不厚重盖眉。',
+          back: '后颈发际线修整利落，后脑勺保留轻微弧度承托头型。',
+          styling: '洗完头逆毛流吹蓬顶区，抓极少量哑光发泥即可，耗时约 2 分钟。',
+          confirm: ['请理发师先看两侧炸毛程度再定收薄幅度', '确认头顶发旋与自然发流方向'],
+        },
+        action_steps: [
+          { order: 1, action: '带理发师沟通卡先完成两侧收边与顶部轻纹理修剪', budget_band: 'low' },
+          { order: 2, action: '准备一件领口不易变形的重磅暖白圆领 T 恤', budget_band: 'low' },
+          { order: 3, action: '配一盒低光泽哑光发泥，早晨花 2 分钟抓松顶区', budget_band: 'low' },
+        ],
+        image_status: 'ready',
+        quality_status: 'passed',
+        image_url: './assets/style_effortless.jpg',
+        image_note: null,
+        attempts: 1,
       },
       {
-        style_id: 'smart_mature',
-        name: '轻熟利落',
-        position: 'more_mature',
-        score: 0.86,
+        plan_id: 'advance',
+        name: '轻熟质感侧分',
+        design_intent: '露额提气场 · 通勤与约会皆宜的质感进阶',
+        visual_intent: 'refined, mature and composed',
+        reason: '同时解决顶区偏平与领口支撑不足两个观察点：自然三七侧分拉高比例，枪灰细钛框与藏青针织 Polo 叠出克制的成熟氛围。',
+        keywords: ['轻熟', '利落', '通勤'],
+        addresses: ['obs_1', 'obs_2'],
         components: {
-          hairstyle: 'textured_side_part',
-          hair_color: 'deep_brown',
-          eyewear: 'thin_rectangular_titanium',
-          outfit: 'structured_charcoal',
+          hairstyle: 'textured_side_swept',
+          eyewear: 'thin_titanium',
+          outfit: 'navy_knit_polo',
         },
-        keywords: ['成熟', '结构感', '可靠', '通勤质感'],
-        reason: '在保留方圆适中轮廓的基础上适度露额，配合挺括肩线与极细钛架，强化沉稳可靠的轻熟气场。',
-        image_url: null,
+        component_details: {
+          hairstyle: {
+            name: '纹理三七侧分',
+            tip: '按自然分线斜分露出一侧额角，顶区吹出柔和弧度，沉稳不显老气。',
+            palette: [],
+          },
+          eyewear: {
+            name: '枪灰细边钛金属框',
+            tip: '轻量极细镜框降低视觉负担，柔和收拢中庭并增强理性斯文质感。',
+            palette: [],
+          },
+          outfit: {
+            name: '深藏青针织 Polo',
+            tip: '细针织开领勾勒颈部与肩颈线条，深藏青显稳重且不闷热。',
+            palette: [
+              { name: '深海藏青', hex: '#223044' },
+              { name: '暖岩灰', hex: '#8E887E' },
+              { name: '象牙白', hex: '#F3EFE6' },
+            ],
+          },
+        },
+        feasibility: {
+          status: 'ready_now',
+          note: '当前发长与发量预计可直接修剪成型，日常只需吹风机定出分线。',
+        },
+        barber_card: {
+          title: '纹理三七侧分',
+          top: '保留偏长顶区层次，方便自然向一侧梳理出柔和弧度，避免紧贴头皮。',
+          sides: '耳周与鬓角利落收窄，上部留衔接过渡区防止出现断层。',
+          fringe: '做自然三七斜分并轻露一侧额头，较长侧刘海控制在眉上微弧位置。',
+          back: '后部顺着头骨弧度做渐进修薄，保持侧面轮廓饱满利落。',
+          styling: '吹风机顺分线方向抬起发根吹干，用少量轻定型喷雾或发泥定出纹理。',
+          confirm: ['按自然发旋方向确定左分或右分，不硬拗反方向', '确认日常可接受 3 分钟吹整'],
+        },
+        action_steps: [
+          { order: 1, action: '按沟通卡剪出自然三七侧分，先练会吹风机抬发根分线', budget_band: 'low' },
+          { order: 2, action: '入手一件合肩深藏青细针织 Polo 或挺括衬衫作为核心上衣', budget_band: 'medium' },
+          { order: 3, action: '如需装饰或配镜，到店试戴窄边哑光枪灰钛框确认鼻梁贴合度', budget_band: 'medium' },
+        ],
+        image_status: 'ready',
+        quality_status: 'passed',
+        image_url: './assets/style_minimal.jpg',
+        image_note: null,
+        attempts: 1,
       },
       {
-        style_id: 'city_boy',
-        name: 'City Boy',
-        position: 'softer_relaxed',
-        score: 0.81,
+        plan_id: 'breakthrough',
+        name: '松弛层次探索',
+        design_intent: '低饱和复古叠穿 · 更有记忆点的个性跨度',
+        visual_intent: 'relaxed, distinctive and editorial',
+        reason: '在保留真实五官的前提下，拉长前额分界层次并换上透明灰板材框与橄榄绿挺括衬衫外套，呈现出完全不同于平时的松弛文艺质感。',
+        keywords: ['松弛', '层次感', '个性反差'],
+        addresses: ['obs_1', 'obs_2'],
         components: {
-          hairstyle: 'relaxed_middle_part',
-          hair_color: 'soft_dark_brown',
-          eyewear: 'transparent_gray',
-          outfit: 'cream_olive_relaxed',
+          hairstyle: 'soft_curtain_part',
+          eyewear: 'translucent_gray_acetate',
+          outfit: 'olive_overshirt',
         },
-        keywords: ['松弛', '文艺', '自然层次', '低攻击性'],
-        reason: '用米白与橄榄绿的低饱和叠穿中和面部高对比度，透明灰板材镜框带来轻松自然的松弛氛围。',
-        image_url: null,
-      },
-      {
-        style_id: 'urban_edgy',
-        name: '都市酷感',
-        position: 'exploration',
-        score: 0.73,
-        components: {
-          hairstyle: 'textured_exposed_forehead',
-          hair_color: 'cool_black',
-          eyewear: 'dark_rectangular',
-          outfit: 'dark_jacket',
+        component_details: {
+          hairstyle: {
+            name: '柔和自然八字中分',
+            tip: '前额保留柔和中分弧度修饰额角，发尾保持自然空气感不厚重。',
+            palette: [],
+          },
+          eyewear: {
+            name: '透明灰板材镜框',
+            tip: '半透明灰板材自带柔和设计感，比全黑粗框轻盈且更衬肤色。',
+            palette: [],
+          },
+          outfit: {
+            name: '橄榄绿挺括衬衫外套',
+            tip: '内搭干净浅色圆领 T 恤，利用低饱和橄榄绿与挺括肩线拉出纵向层次。',
+            palette: [
+              { name: '苔藓橄榄', hex: '#6F7B58' },
+              { name: '燕麦米白', hex: '#EFECE5' },
+              { name: '深炭灰', hex: '#343638' },
+            ],
+          },
         },
-        keywords: ['先锋', '锋利', '时髦', '风格突破'],
-        reason: '顺应高对比度与立体眉眼，加入受控的冷调黑发与窄框造型镜，适合想要明显突破日常印象的场合。',
-        image_url: null,
+        feasibility: {
+          status: 'needs_confirmation',
+          note: '中分对前额发长和发质顺服度有一定要求，如前发偏短可先蓄发 3～5 周或与理发师确认处理方式。',
+        },
+        barber_card: {
+          title: '柔和自然八字中分',
+          top: '保留足够顶部与前额长度，内部做柔和去量而非打薄过度，保留空气感。',
+          sides: '两侧做自然压贴修剪，保留适度厚度与顶区连贯，不做高推白。',
+          fringe: '前额做松弛中分或微偏分弧度，修饰两侧额角并自然露出眉心。',
+          back: '后颈保留自然收尾，避免剪得过短破坏整体松弛比例。',
+          styling: '洗后从额中向两侧轻吹发根定出 C 形弧度，用轻质造型乳维持线条不毛躁。',
+          confirm: ['到店确认前额现有长度是否够做自然八字中分', '如发质偏硬，询问是否需要轻软化或纹理烫辅助'],
+        },
+        action_steps: [
+          { order: 1, action: '先用一件橄榄绿挺括衬衫外套内搭白 T，快速体验风格反差', budget_band: 'medium' },
+          { order: 2, action: '到眼镜店试戴半透明灰板材镜框，注意镜腿宽度不夹太阳穴', budget_band: 'medium' },
+          { order: 3, action: '按发长节奏蓄发并携沟通卡请理发师修出中分层次', budget_band: 'medium' },
+        ],
+        image_status: 'ready',
+        quality_status: 'passed',
+        image_url: './assets/style_city.jpg',
+        image_note: null,
+        attempts: 1,
       },
     ],
   };
@@ -295,9 +285,24 @@
     file: null,
     previewUrl: '',
     jobId: null,
-    activeHistoryId: null,
+    accessToken: null,
     result: null,
     selectedPlanIndex: 0,
+    hasInitializedSelection: false,
+    viewedReportId: null,
+    feedbackReportId: null,
+    feedbackSubmissionId: null,
+    feedbackSubmitted: false,
+    feedbackDraft: {
+      identity: '',
+      favorite_plan_id: '',
+      try_plan_id: '',
+      surprise: '',
+      issues: [],
+      comment: '',
+    },
+    blobCache: new Map(), // `${jobId}:${assetPath}` -> blobUrl
+    assetInflight: new Map(),
     timer: null,
     controller: null,
     run: 0,
@@ -315,9 +320,66 @@
       .replace(/'/g, '&#39;');
   }
 
-  function translateComponent(value) {
-    if (!value) return '待定';
-    return COMPONENT_ZH[value] || String(value).replace(/_/g, ' ');
+  function generateUuid() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+      return window.crypto.randomUUID();
+    }
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, ch => {
+      const rand = Math.floor(Math.random() * 16);
+      const val = ch === 'x' ? rand : (rand & 0x3) | 0x8;
+      return val.toString(16);
+    });
+  }
+
+  function formatConfirmField(confirmVal) {
+    if (Array.isArray(confirmVal)) {
+      const items = confirmVal.map(s => String(s || '').trim()).filter(Boolean);
+      return items.length ? items.map(s => `• ${s}`).join('\n') : '结合现场发质与理发师沟通确认。';
+    }
+    const text = String(confirmVal || '').trim();
+    return text || '结合现场发质与理发师沟通确认。';
+  }
+
+  function getPlanFeasibilityStatus(plan) {
+    if (!plan || !plan.feasibility) return 'needs_confirmation';
+    if (typeof plan.feasibility === 'string') return plan.feasibility;
+    return plan.feasibility.status || 'needs_confirmation';
+  }
+
+  function getPlanFeasibilityNote(plan) {
+    if (!plan) return '';
+    if (plan.feasibility && typeof plan.feasibility === 'object') {
+      return plan.feasibility.note || '';
+    }
+    return plan.feasibility_note || '';
+  }
+
+  function revokeAllBlobUrls() {
+    for (const url of state.blobCache.values()) {
+      try {
+        URL.revokeObjectURL(url);
+      } catch {
+        // ignore
+      }
+    }
+    state.blobCache.clear();
+    state.assetInflight.clear();
+  }
+
+  function formatDateTime(tsSeconds) {
+    if (!tsSeconds) return '';
+    const d = new Date(Number(tsSeconds) * 1000);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleString('zh-CN', {
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }
+
+  function authHeaders(token = state.accessToken) {
+    return token ? { Authorization: `Bearer ${token}` } : {};
   }
 
   async function ensureApiBase() {
@@ -360,13 +422,146 @@
   }
 
   function clearErrors() {
-    const errEl = $('#form-error');
-    if (errEl) errEl.textContent = '';
+    ['#form-error', '#export-error', '#delete-error', '#fb-error', '#history-error'].forEach(sel => {
+      const el = $(sel);
+      if (el) el.textContent = '';
+    });
   }
 
   function show(screenName) {
     screens().forEach(el => el.classList.toggle('is-active', el.dataset.screen === screenName));
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ==================== PRIVATE ASSET LOADER ====================
+  function assetCacheKey(jobId, assetPath) {
+    return `${jobId}:${assetPath}`;
+  }
+
+  function getCachedAssetUrl(resultObj, assetPath) {
+    if (!assetPath) return '';
+    if (resultObj?.is_demo) return assetPath;
+    return state.blobCache.get(assetCacheKey(resultObj?.id || '', assetPath)) || '';
+  }
+
+  async function fetchPrivateImage(resultObj, assetPath, token = state.accessToken) {
+    if (!assetPath) return '';
+    if (resultObj?.is_demo) return assetPath;
+    if (!token || !resultObj?.id) return '';
+
+    const key = assetCacheKey(resultObj.id, assetPath);
+    if (state.blobCache.has(key)) return state.blobCache.get(key);
+    if (state.assetInflight.has(key)) return state.assetInflight.get(key);
+
+    const promise = (async () => {
+      try {
+        const base = await ensureApiBase();
+        const url = assetPath.startsWith('http://') || assetPath.startsWith('https://')
+          ? assetPath
+          : `${base}${assetPath}`;
+        const res = await fetch(url, {
+          headers: authHeaders(token),
+          cache: 'no-store',
+        });
+        if (!res.ok) return '';
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        if (state.result?.id !== resultObj.id) {
+          URL.revokeObjectURL(blobUrl);
+          return '';
+        }
+        state.blobCache.set(key, blobUrl);
+        return blobUrl;
+      } catch {
+        return '';
+      } finally {
+        state.assetInflight.delete(key);
+      }
+    })();
+
+    state.assetInflight.set(key, promise);
+    return promise;
+  }
+
+  function prefetchReadyAssets(resultObj) {
+    if (!resultObj || resultObj.is_demo || !state.accessToken) return;
+    const targets = [];
+    if (resultObj.original_image_url) {
+      targets.push({ path: resultObj.original_image_url });
+    }
+    (resultObj.plans || []).forEach(plan => {
+      if (plan.image_status === 'ready' && plan.image_url) {
+        targets.push({ path: plan.image_url });
+      }
+    });
+
+    targets.forEach(item => {
+      const key = assetCacheKey(resultObj.id, item.path);
+      if (state.blobCache.has(key) || state.assetInflight.has(key)) return;
+      fetchPrivateImage(resultObj, item.path, state.accessToken).then(blobUrl => {
+        if (!blobUrl || state.result?.id !== resultObj.id) return;
+        renderPlansGrid();
+        renderExportBar();
+      });
+    });
+  }
+
+  // ==================== EVENTS TELEMETRY ====================
+  function sendEvent(eventName, planId = null) {
+    const resObj = state.result;
+    if (!resObj || resObj.is_demo || !state.accessToken || !JOB_ID_RE.test(resObj.id || '')) {
+      return;
+    }
+    const payload = {
+      event_id: generateUuid(),
+      event: eventName,
+      plan_id: planId,
+    };
+    const jobId = resObj.id;
+    const token = state.accessToken;
+    ensureApiBase()
+      .then(base =>
+        fetch(`${base}/api/jobs/${encodeURIComponent(jobId)}/events`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...authHeaders(token),
+          },
+          body: JSON.stringify(payload),
+        })
+      )
+      .catch(() => {});
+  }
+
+  // ==================== HISTORY V4 (LIGHTWEIGHT INDEX ONLY) ====================
+  function loadHistory() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter(item => item && typeof item.id === 'string' && JOB_ID_RE.test(item.id));
+    } catch {
+      return [];
+    }
+  }
+
+  function saveHistoryIndex(resultObj, token) {
+    if (!resultObj || resultObj.is_demo || !token || !JOB_ID_RE.test(resultObj.id || '')) return;
+    const list = loadHistory().filter(item => item.id !== resultObj.id);
+    list.unshift({
+      id: resultObj.id,
+      pipeline_version: 'v2',
+      access_token: token,
+      created_at: resultObj.created_at || Math.floor(Date.now() / 1000),
+      expires_at: resultObj.expires_at || null,
+    });
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 10)));
+    refreshHistoryBadge();
+  }
+
+  function removeHistoryEntry(jobId) {
+    const remaining = loadHistory().filter(item => item.id !== jobId);
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(remaining));
+    refreshHistoryBadge();
   }
 
   function refreshHistoryBadge() {
@@ -389,12 +584,13 @@
   const primaryCta = $('#primary-cta');
   const primaryCtaText = $('#primary-cta-text');
   const formError = $('#form-error');
+  const consentCheckbox = $('#consent-checkbox');
 
   function syncUploadStudioUI() {
     const hasPhoto = Boolean(state.file);
     dropzone.hidden = hasPhoto;
     studioConfig.hidden = !hasPhoto;
-    primaryCtaText.textContent = hasPhoto ? '开始个人风格分析' : '选择照片开始风格分析';
+    primaryCtaText.textContent = hasPhoto ? '开始个人形象改造分析' : '选择照片开始形象改造';
   }
 
   function setFile(file) {
@@ -413,6 +609,7 @@
     state.previewUrl = URL.createObjectURL(file);
     preview.src = state.previewUrl;
     $('#loading-photo').src = state.previewUrl;
+    $('#unusable-photo').src = state.previewUrl;
     $('#photo-filename').textContent = file.name || '已选择人像照片';
     input.value = '';
     syncUploadStudioUI();
@@ -425,6 +622,7 @@
     input.value = '';
     preview.removeAttribute('src');
     $('#loading-photo').removeAttribute('src');
+    $('#unusable-photo').removeAttribute('src');
     clearErrors();
     syncUploadStudioUI();
   }
@@ -451,15 +649,26 @@
     });
   });
 
-  $('#strength').addEventListener('input', event => {
-    const val = Number(event.target.value);
-    const labels = ['自然微调', '轻微改变', '自然克制', '明显焕新', '大胆探索'];
-    $('#strength-label').textContent = `${labels[val - 1] || '自然克制'} · ${val}/5`;
+  document.querySelectorAll('.cohort-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.cohort-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  consentCheckbox.addEventListener('change', () => {
+    if (consentCheckbox.checked && formError.textContent.includes('同意')) {
+      formError.textContent = '';
+    }
   });
 
   primaryCta.addEventListener('click', () => {
     if (!state.file) {
       input.click();
+      return;
+    }
+    if (!consentCheckbox.checked) {
+      formError.textContent = '请先勾选同意照片分析与隐私处理说明后再开始分析。';
       return;
     }
     startAnalysis();
@@ -489,34 +698,56 @@
     }
   });
 
+  $('#unusable-reupload-btn')?.addEventListener('click', () => {
+    resetToHomeUpload();
+    setTimeout(() => input.click(), 120);
+  });
+
+  $('#unusable-home-btn')?.addEventListener('click', resetToHomeUpload);
+
   function openDemoReport() {
+    state.run += 1;
+    clearTimeout(state.timer);
+    state.controller?.abort();
+    state.controller = null;
+    state.jobId = null;
+    state.accessToken = null;
+    revokeAllBlobUrls();
     clearErrors();
+    primaryCta.disabled = false;
+
     state.result = DEMO_RESULT;
-    state.activeHistoryId = null;
-    state.selectedPlanIndex = 0;
-    render();
+    state.hasInitializedSelection = true;
+    const recIdx = DEMO_RESULT.plans.findIndex(p => p.plan_id === DEMO_RESULT.recommended_plan_id);
+    state.selectedPlanIndex = recIdx >= 0 ? recIdx : 0;
+    renderFullResults();
     show('results');
   }
 
   $('#demo-report-btn')?.addEventListener('click', openDemoReport);
   $('#hero-demo-link')?.addEventListener('click', openDemoReport);
 
-  // ==================== JOB LIFECYCLE & POLLING ====================
-  function updateProgress(status) {
-    const stage = status.stage || 'analyzing';
-    const stageIndex = { queued: 0, analyzing: 1, matching: 2, generating_images: 3, ready: 3, error: 0 }[stage] ?? 1;
-    const raw = Number(status.progress || 0);
-    const width = stage === 'ready' ? 100 : Math.max(14, Math.min(95, raw || [14, 38, 68, 86][stageIndex]));
+  // ==================== JOB LIFECYCLE & PROGRESSIVE POLLING ====================
+  function updateLoadingScreenProgress(payload) {
+    const stage = payload.stage || 'analyzing';
+    const stageIndex = {
+      queued: 0,
+      analyzing: 1,
+      generating_images: 2,
+      ready: 3,
+      photo_unusable: 0,
+      error: 0,
+    }[stage] ?? 1;
+    const pct = Math.max(8, Math.min(100, Number(payload.progress || 0) || [8, 22, 55, 100][stageIndex]));
     const bar = $('#progress');
-    if (bar) bar.style.width = `${width}%`;
+    if (bar) bar.style.width = `${pct}%`;
 
     const copy = {
-      queued: ['已接收人像照片', '正在校验图像尺寸与方向信息'],
-      analyzing: ['正在提取面部与发质特征', '客观读取脸型轮廓、五官视觉量感与对比度'],
-      matching: ['正在动态组合 4 组方案', '从 8 大风格体系中筛选差异化造型与配色'],
-      generating_images: ['正在渲染风格效果图', '为每个方向合成形象参考'],
-      ready: ['诊断报告已生成', '正在为你展开个人风格画册'],
-      error: ['分析中断', status.error || '请检查服务配置后重试'],
+      queued: ['已接收人像照片', '正在校验图片清晰度、方向与格式'],
+      analyzing: ['正在诊断当前造型并规划 3 套方案', '分析发型结构、可见发长、镜框与近脸上衣，制定差异化改造方案'],
+      generating_images: ['三套规划已就绪，正在合成效果图', '正在并行生成日常升级 / 气质进阶 / 潜力突破效果图'],
+      ready: ['改造报告已就绪', '正在为你展开对比图与理发师沟通卡'],
+      error: ['分析中断', payload.error || '请检查配置后重试'],
     }[stage] || ['正在分析你的照片', '请稍候'];
 
     $('#loading-title').textContent = copy[0];
@@ -528,32 +759,56 @@
     });
   }
 
+  function renderUnusableGuidance(payload) {
+    const diag = payload.diagnosis || {};
+    $('#unusable-summary').textContent = diag.summary || '未能从该照片中稳定识别单人正面发型与面部基础。';
+    const reasons = Array.isArray(diag.limitations) && diag.limitations.length
+      ? diag.limitations
+      : [payload.error || '请更换一张光线均匀、五官清晰的单人正面或半身照重试。'];
+    $('#unusable-reasons').innerHTML = reasons.map(r => `<li>${escapeHtml(r)}</li>`).join('');
+    if (state.previewUrl) {
+      $('#unusable-photo').src = state.previewUrl;
+    }
+    show('unusable');
+  }
+
   function fail(reason, run = state.run) {
     if (run !== state.run || reason?.name === 'AbortError') return;
     clearTimeout(state.timer);
     state.controller = null;
     state.jobId = null;
     primaryCta.disabled = false;
+    if (state.result && Array.isArray(state.result.plans) && state.result.plans.length > 0 && !state.result.is_demo) {
+      state.result.status = 'failed';
+      state.result.error = reason?.message || state.result.error || '效果图生成异常，请保留下方诊断与 Tony 卡。';
+      renderProgressiveBanner();
+      renderExportBar();
+      return;
+    }
     show('home');
     formError.textContent = reason?.message || '分析失败，请检查后端服务状态后重试。';
     $('#upload-studio')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
-  async function poll(jobId, run, controller, startedAt, transientErrors = 0) {
+  async function poll(jobId, token, run, controller, startedAt, transientErrors = 0) {
     if (run !== state.run) return;
     if (Date.now() - startedAt > MAX_POLL_DURATION_MS) {
-      throw new Error('分析等待超时，请稍后重试。');
+      throw new Error('分析等待已达上限，请稍后重试。');
     }
 
     const base = await ensureApiBase();
     let statusResponse;
     try {
-      statusResponse = await fetch(`${base}/api/jobs/${encodeURIComponent(jobId)}`, { signal: controller.signal });
+      statusResponse = await fetch(`${base}/api/jobs/${encodeURIComponent(jobId)}`, {
+        headers: authHeaders(token),
+        signal: controller.signal,
+        cache: 'no-store',
+      });
     } catch (netErr) {
       if (netErr?.name === 'AbortError') return;
       if (transientErrors < MAX_TRANSIENT_ERRORS) {
         state.timer = setTimeout(
-          () => poll(jobId, run, controller, startedAt, transientErrors + 1).catch(err => fail(err, run)),
+          () => poll(jobId, token, run, controller, startedAt, transientErrors + 1).catch(err => fail(err, run)),
           1800
         );
         return;
@@ -564,7 +819,7 @@
     if (!statusResponse.ok) {
       if (statusResponse.status >= 500 && transientErrors < MAX_TRANSIENT_ERRORS) {
         state.timer = setTimeout(
-          () => poll(jobId, run, controller, startedAt, transientErrors + 1).catch(err => fail(err, run)),
+          () => poll(jobId, token, run, controller, startedAt, transientErrors + 1).catch(err => fail(err, run)),
           1800
         );
         return;
@@ -573,40 +828,84 @@
       throw new Error(errBody.detail || `获取任务状态失败（HTTP ${statusResponse.status}）`);
     }
 
-    const status = await safeJson(statusResponse);
+    const payload = await safeJson(statusResponse);
     if (run !== state.run) return;
-    updateProgress(status);
 
-    if (status.status === 'completed') {
-      const resultResponse = await fetch(`${base}/api/results/${encodeURIComponent(jobId)}`, { signal: controller.signal });
-      const resultPayload = await safeJson(resultResponse);
-      if (!resultResponse.ok) {
-        throw new Error(resultPayload.detail || '无法读取诊断结果');
-      }
-      state.result = resultPayload;
-      state.selectedPlanIndex = 0;
+    updateLoadingScreenProgress(payload);
+
+    if (payload.stage === 'photo_unusable') {
       state.jobId = null;
+      state.result = payload;
       primaryCta.disabled = false;
-      state.activeHistoryId = saveHistory(resultPayload);
-      refreshHistoryBadge();
-      render();
-      show('results');
+      renderUnusableGuidance(payload);
       return;
     }
 
-    if (status.status === 'cancelled') {
+    if (payload.status === 'cancelled') {
+      state.jobId = null;
       primaryCta.disabled = false;
+      if (state.result && state.result.plans?.length > 0 && !state.result.is_demo) {
+        state.result = payload;
+        renderProgressiveBanner();
+        renderPlansGrid();
+        renderExportBar();
+        return;
+      }
       show('home');
       return;
     }
 
-    if (status.status === 'failed') {
-      throw new Error(status.error || '分析失败，请重试。');
+    const hasPlans = Boolean(payload.diagnosis && Array.isArray(payload.plans) && payload.plans.length > 0);
+    if (hasPlans) {
+      const isFirstArrival = !state.hasInitializedSelection || state.result?.id !== payload.id;
+      state.result = payload;
+      if (isFirstArrival) {
+        const recIdx = payload.plans.findIndex(p => p.plan_id === payload.recommended_plan_id);
+        state.selectedPlanIndex = recIdx >= 0 ? recIdx : 0;
+        state.hasInitializedSelection = true;
+        renderFullResults();
+        show('results');
+        if (state.viewedReportId !== payload.id) {
+          state.viewedReportId = payload.id;
+          sendEvent('report_viewed', null);
+        }
+      } else {
+        renderProgressiveBanner();
+        renderPlansGrid();
+        renderExportBar();
+        syncFeedbackSection();
+      }
+      prefetchReadyAssets(payload);
+    }
+
+    if (payload.status === 'completed' || payload.status === 'partial') {
+      state.jobId = null;
+      primaryCta.disabled = false;
+      saveHistoryIndex(payload, token);
+      renderProgressiveBanner();
+      renderPlansGrid();
+      renderExportBar();
+      syncFeedbackSection();
+      prefetchReadyAssets(payload);
+      return;
+    }
+
+    if (payload.status === 'failed') {
+      state.jobId = null;
+      primaryCta.disabled = false;
+      if (hasPlans) {
+        renderProgressiveBanner();
+        renderPlansGrid();
+        renderExportBar();
+        syncFeedbackSection();
+        return;
+      }
+      throw new Error(payload.error || '分析失败，请稍后重试。');
     }
 
     state.timer = setTimeout(
-      () => poll(jobId, run, controller, startedAt, 0).catch(err => fail(err, run)),
-      1100
+      () => poll(jobId, token, run, controller, startedAt, 0).catch(err => fail(err, run)),
+      1200
     );
   }
 
@@ -616,15 +915,31 @@
     primaryCta.disabled = true;
     state.run += 1;
     const run = state.run;
+    clearTimeout(state.timer);
+    state.controller?.abort();
     const controller = new AbortController();
     state.controller = controller;
-    updateProgress({ stage: 'queued', progress: 12 });
+
+    revokeAllBlobUrls();
+    state.result = null;
+    state.hasInitializedSelection = false;
+    state.viewedReportId = null;
+    state.feedbackReportId = null;
+    state.feedbackSubmissionId = null;
+    state.feedbackSubmitted = false;
+
+    updateLoadingScreenProgress({ stage: 'queued', progress: 8 });
     show('loading');
+
+    const goalVal = document.querySelector('.goal-pill.active')?.dataset.goal || 'clean';
+    const cohortVal = document.querySelector('.cohort-pill.active')?.dataset.cohort || 'unknown';
 
     const data = new FormData();
     data.append('photo', state.file);
-    data.append('goal', document.querySelector('.goal-pill.active')?.dataset.goal || '让 AI 推荐');
-    data.append('strength', $('#strength').value);
+    data.append('pipeline_version', 'v2');
+    data.append('goal', goalVal);
+    data.append('cohort', cohortVal);
+    data.append('consent', 'true');
 
     try {
       const base = await ensureApiBase();
@@ -637,18 +952,20 @@
       if (!response.ok) {
         throw new Error(payload.detail || `创建任务失败（HTTP ${response.status}）`);
       }
-      if (!payload.job_id) {
-        throw new Error('服务端未返回有效的任务 ID');
+      if (!payload.job_id || !payload.access_token) {
+        throw new Error('服务端未返回有效的任务 ID 或访问凭据');
       }
       state.jobId = payload.job_id;
-      await poll(payload.job_id, run, controller, Date.now(), 0);
+      state.accessToken = payload.access_token;
+      await poll(payload.job_id, payload.access_token, run, controller, Date.now(), 0);
     } catch (reason) {
       fail(reason, run);
     }
   }
 
-  function cancelAnalysis() {
+  function cancelAnalysis(returnHome = true) {
     const activeJobId = state.jobId;
+    const activeToken = state.accessToken;
     state.run += 1;
     state.jobId = null;
     clearTimeout(state.timer);
@@ -656,227 +973,201 @@
     state.controller = null;
     primaryCta.disabled = false;
 
-    if (activeJobId && JOB_ID_RE.test(activeJobId)) {
+    if (activeJobId && JOB_ID_RE.test(activeJobId) && activeToken) {
       ensureApiBase().then(base => {
-        fetch(`${base}/api/jobs/${encodeURIComponent(activeJobId)}/cancel`, { method: 'POST' }).catch(() => {});
+        fetch(`${base}/api/jobs/${encodeURIComponent(activeJobId)}/cancel`, {
+          method: 'POST',
+          headers: authHeaders(activeToken),
+        }).catch(() => {});
       });
     }
-    show('home');
+    if (returnHome) {
+      show('home');
+    } else if (state.result) {
+      state.result.status = 'cancelled';
+      state.result.stage = 'cancelled';
+      (state.result.plans || []).forEach(p => {
+        if (!['ready', 'failed', 'skipped', 'cancelled'].includes(p.image_status)) {
+          p.image_status = 'cancelled';
+        }
+      });
+      renderProgressiveBanner();
+      renderPlansGrid();
+      renderExportBar();
+    }
   }
 
-  $('#cancel-btn').addEventListener('click', cancelAnalysis);
+  $('#cancel-btn').addEventListener('click', () => cancelAnalysis(true));
+  $('#progressive-cancel-btn').addEventListener('click', () => cancelAnalysis(false));
 
-  // ==================== RESULTS RENDERING & INTERACTIVE LOOKBOOK ====================
-  function assetUrl(url) {
-    if (!url || typeof url !== 'string') return '';
-    if (url.startsWith('http://') || url.startsWith('https://')) return url;
-    if (url.startsWith('/')) return state.apiBase + url;
-    return '';
+  // ==================== RESULTS RENDERING ====================
+  function renderProgressiveBanner() {
+    const resObj = state.result;
+    const mockBanner = $('#mock-banner');
+    const progBanner = $('#progressive-banner');
+    if (!resObj) return;
+
+    mockBanner.hidden = !resObj.is_mock;
+
+    const plans = Array.isArray(resObj.plans) ? resObj.plans : [];
+    const readyCount = plans.filter(p => p.image_status === 'ready').length;
+    const cancelBtn = $('#progressive-cancel-btn');
+
+    progBanner.classList.remove('is-partial', 'is-failed');
+
+    if (resObj.status === 'processing') {
+      progBanner.hidden = false;
+      $('#progressive-title').textContent = `三套规划已就绪，正在后台生成效果图（已就绪 ${readyCount} / ${plans.length}）`;
+      $('#progressive-sub').textContent = '你可以先浏览当前诊断、组件拆解与理发师沟通卡，效果图完成后会自动展示。';
+      $('#progressive-pct').textContent = `${Math.round(Number(resObj.progress || 40))}%`;
+      cancelBtn.hidden = false;
+    } else if (resObj.status === 'partial') {
+      progBanner.hidden = false;
+      progBanner.classList.add('is-partial');
+      $('#progressive-title').textContent = `已完成部分效果图（${readyCount} / ${plans.length} 套可用）`;
+      $('#progressive-sub').textContent = '未生成图片的方案依然保留完整的诊断理由、单品拆解与理发师沟通卡。';
+      $('#progressive-pct').textContent = `${readyCount}/${plans.length}`;
+      cancelBtn.hidden = true;
+    } else if (resObj.status === 'failed') {
+      progBanner.hidden = false;
+      progBanner.classList.add('is-failed');
+      $('#progressive-title').textContent = '效果图未能生成成功';
+      $('#progressive-sub').textContent = resObj.error || '你仍可查看本次诊断结论与理发师沟通卡，或更换照片重试。';
+      $('#progressive-pct').textContent = '0/3';
+      cancelBtn.hidden = true;
+    } else if (resObj.status === 'cancelled') {
+      progBanner.hidden = false;
+      progBanner.classList.add('is-partial');
+      $('#progressive-title').textContent = '已停止剩余效果图生成';
+      $('#progressive-sub').textContent = '已生成的方案与全部理发师沟通卡仍保留在当前页面。';
+      $('#progressive-pct').textContent = `${readyCount}/${plans.length}`;
+      cancelBtn.hidden = true;
+    } else {
+      progBanner.hidden = true;
+      cancelBtn.hidden = true;
+    }
   }
 
-  function buildProfileTags(profile) {
-    if (!profile || typeof profile !== 'object') return [];
-    const tags = [];
-    const shape = profile.face?.shape;
-    if (shape && FACE_SHAPE_ZH[shape]) tags.push(`脸型 · ${FACE_SHAPE_ZH[shape]}`);
+  function renderDiagnosis() {
+    const resObj = state.result;
+    if (!resObj) return;
+    const diag = resObj.diagnosis || {};
+    const plans = Array.isArray(resObj.plans) ? resObj.plans : [];
+    const recPlan = plans.find(p => p.plan_id === resObj.recommended_plan_id) || plans[0];
 
-    const vw = profile.features?.visual_weight;
-    if (vw && LEVEL_ZH[vw]) tags.push(`五官量感 · ${LEVEL_ZH[vw]}`);
+    $('#results-eyebrow').textContent = resObj.is_demo
+      ? 'DEMO PREVIEW · 示例男士改造报告（上传你的正面照可生成真实报告）'
+      : `YOUR MAKEOVER BLUEPRINT · 改造目标：${GOAL_ZH[resObj.goal] || resObj.goal || '个人形象升级'}`;
 
-    const contrast = profile.features?.contrast;
-    if (contrast && LEVEL_ZH[contrast]) tags.push(`面部对比度 · ${LEVEL_ZH[contrast]}`);
-
-    const density = profile.hair?.density;
-    if (density && LEVEL_ZH[density]) tags.push(`发量基础 · ${LEVEL_ZH[density]}`);
-
-    const hLen = profile.hair?.length;
-    if (hLen && HAIR_LENGTH_ZH[hLen]) tags.push(`当前发长 · ${HAIR_LENGTH_ZH[hLen]}`);
-
-    const conf = Number(profile.photo_quality?.confidence);
-    if (!Number.isNaN(conf) && conf > 0) tags.push(`识别置信度 · ${Math.round(conf * 100)}%`);
-    return tags;
-  }
-
-  function buildProfileSummary(profile) {
-    if (!profile || typeof profile !== 'object') {
-      return '基于面部轮廓、视觉重心与发质条件综合生成的 4 组差异化风格坐标。';
+    if (recPlan) {
+      const tier = PLAN_TIER_META[recPlan.plan_id]?.zh || '主推方案';
+      $('#primary-style-pill').textContent = `主推方案 · ${tier} · ${recPlan.name}`;
+    } else {
+      $('#primary-style-pill').textContent = '个人形象诊断';
     }
-    const rawLims = Array.isArray(profile.limitations) ? profile.limitations : [];
-    const notes = rawLims.map(item => LIMITATION_ZH[item] || String(item).trim()).filter(Boolean);
-    const curHair = profile.hair?.current_style ? `当前发型观察：${profile.hair.current_style}。` : '';
-    const noteText = notes.length ? ` 备注：${notes.join('；')}。` : '';
-    return `${curHair || '已提取面部轮廓与五官视觉重心。'}${noteText}`;
-  }
+    $('#primary-vibes').textContent = resObj.recommendation_reason || '';
+    $('#diagnosis-summary').textContent = diag.summary || '';
 
-  function getCardEmblemSvg(index) {
-    const svgs = [
-      `<svg viewBox="0 0 64 64" width="54" height="54" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="32" cy="24" r="11"/><path d="M16 52c2.5-9.5 9-14 16-14s13.5 4.5 16 14"/></svg>`,
-      `<svg viewBox="0 0 64 64" width="54" height="54" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="12" y="24" width="16" height="12" rx="3"/><rect x="36" y="24" width="16" height="12" rx="3"/><path d="M28 29h8M20 46l12-6 12 6"/></svg>`,
-      `<svg viewBox="0 0 64 64" width="54" height="54" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M20 18c6-4 18-4 24 0M16 32c8-5 24-5 32 0M22 46c5-3 15-3 20 0"/></svg>`,
-      `<svg viewBox="0 0 64 64" width="54" height="54" fill="none" stroke="currentColor" stroke-width="1.4"><polygon points="32,12 50,32 32,52 14,32"/><circle cx="32" cy="32" r="5"/></svg>`,
-    ];
-    return svgs[index % svgs.length];
-  }
-
-  function getComponentIllustration(category, compId) {
-    if (category === 'hair_color') {
-      const hex = HAIR_COLOR_HEX[compId] || '#2D2926';
-      return `<div style="width:46px;height:46px;border-radius:50%;background:${hex};border:3px solid #FAF8F3;box-shadow:0 4px 12px rgba(0,0,0,0.16)"></div>`;
-    }
-    if (category === 'eyewear') {
-      if (compId === 'none') {
-        return `<svg viewBox="0 0 64 40" width="56" height="36" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20c5-5 13-5 18 0M34 20c5-5 13-5 18 0"/><circle cx="21" cy="22" r="2" fill="currentColor"/><circle cx="43" cy="22" r="2" fill="currentColor"/></svg>`;
-      }
-      if (compId.includes('round')) {
-        return `<svg viewBox="0 0 64 40" width="58" height="36" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="21" r="9"/><circle cx="44" cy="21" r="9"/><path d="M29 20h6M6 19l5 1M53 20l5-1"/></svg>`;
-      }
-      return `<svg viewBox="0 0 64 40" width="58" height="36" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="10" y="13" width="18" height="14" rx="3"/><rect x="36" y="13" width="18" height="14" rx="3"/><path d="M28 19h8M5 17l5 1M54 18l5-1"/></svg>`;
-    }
-    if (category === 'hairstyle') {
-      return `<svg viewBox="0 0 64 52" width="54" height="44" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 32c0-13 7-21 16-21s16 8 16 21"/><path d="M18 24c5-2 10-6 14-11 4 5 9 9 14 11"/><path d="M22 33c0 7 4.5 12 10 12s10-5 10-12"/></svg>`;
-    }
-    // outfit
-    return `<svg viewBox="0 0 64 52" width="54" height="44" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M23 11l9 8 9-8 11 7-4 14-6-3v15H22V29l-6 3-4-14 11-7Z"/><path d="M32 19v25"/></svg>`;
-  }
-
-  function getComponentTip(category, compId) {
-    if (category === 'hairstyle') {
-      if (compId.includes('exposed_forehead') || compId.includes('slick')) {
-        return '适度露出额头与眉骨线条，拉高面部纵向精气神。';
-      }
-      if (compId.includes('middle_part') || compId.includes('curtain')) {
-        return '利用两侧自然弧度修饰颧骨与额角，保留蓬松空气感。';
-      }
-      return '保持顶部蓬松度与两侧干净利落，日常打理成本低。';
-    }
-    if (category === 'hair_color') {
-      if (compId.includes('black')) return '保留原生质感与眉眼清晰度，无需漂染即可维持高级光泽。';
-      return '低饱和棕灰调在室内低调自然，阳光下能柔和面部硬朗线条。';
-    }
-    if (category === 'eyewear') {
-      if (compId === 'none') return '直接展现清晰眉眼优势，减少鼻梁与中庭的视觉负担。';
-      return '镜框几何线条与脸型互补，自然聚焦中庭视觉重心。';
-    }
-    return '优先注重肩线合体度与面料垂坠感，全身上下的主色不超过 3 个。';
-  }
-
-  function renderActivePlanDetails() {
-    const result = state.result;
-    const plans = Array.isArray(result?.plans) ? result.plans : [];
-    const activePlan = plans[state.selectedPlanIndex] || plans[0];
-    if (!activePlan) return;
-
-    $('#active-palette-title').textContent = `${activePlan.name} · 专属色盘`;
-    $('#active-position-label').textContent = POSITION_ZH[activePlan.position] || 'CURATED';
-    $('#atelier-title').textContent = `${activePlan.name} · 4 维组件执行清单`;
-
-    const swatches = DIRECTION_PALETTES[activePlan.style_id] || DIRECTION_PALETTES.korean_clean;
-    $('#dynamic-swatches').innerHTML = swatches
+    const obsList = Array.isArray(diag.observations) ? diag.observations : [];
+    $('#diagnosis-observations').innerHTML = obsList
       .map(
-        sw => `
-          <div class="dyn-swatch">
-            <i style="background:${escapeHtml(sw.hex)}"></i>
-            <b>${escapeHtml(sw.name)}</b>
-            <small>${escapeHtml(sw.hex)}</small>
+        (obs, idx) => `
+          <div class="obs-card">
+            <span class="obs-tag">${escapeHtml(OBS_ID_ZH[obs.id] || `观察 0${idx + 1}`)}</span>
+            <p class="obs-fact">${escapeHtml(obs.observation || '')}</p>
+            <p class="obs-opp"><strong>潜力方向：</strong>${escapeHtml(obs.opportunity || '')}</p>
           </div>`
       )
       .join('');
 
-    const kws = Array.isArray(activePlan.keywords) ? activePlan.keywords : [];
-    const extraPills = [...kws, activePlan.name, result.goal || '质感均衡']
-      .filter(Boolean)
-      .filter((v, idx, arr) => arr.indexOf(v) === idx)
-      .slice(0, 5);
-
-    $('#dynamic-keywords').innerHTML = extraPills
-      .map((kw, idx) => `<span class="kw-pill p${idx % 5}">${escapeHtml(kw)}</span>`)
+    const strengths = Array.isArray(diag.strengths) ? diag.strengths : [];
+    $('#diagnosis-strengths').innerHTML = strengths
+      .map(str => `<span>✓ ${escapeHtml(str)}</span>`)
       .join('');
 
-    const comps = activePlan.components || {};
-    $('#atelier-grid').innerHTML = ['hairstyle', 'hair_color', 'eyewear', 'outfit']
-      .filter(key => comps[key])
-      .map((key, idx) => {
-        const compId = comps[key];
-        return `
-          <div class="atelier-item">
-            <div class="atelier-icon-box">${getComponentIllustration(key, compId)}</div>
-            <small>0${idx + 1} · ${escapeHtml(COMPONENT_CATEGORY_ZH[key] || key)}</small>
-            <b>${escapeHtml(translateComponent(compId))}</b>
-            <p>${escapeHtml(getComponentTip(key, compId))}</p>
-          </div>`;
-      })
-      .join('');
-  }
-
-  function render() {
-    const result = state.result;
-    if (!result) return;
-    const plans = Array.isArray(result.plans) ? result.plans : [];
-    const primary = plans[0];
-
-    $('#results-eyebrow').textContent = result.is_demo
-      ? 'DEMO PREVIEW · 示例风格诊断报告（上传照片可生成你的真实报告）'
-      : 'YOUR PERSONAL RESULTS · 个人风格诊断报告';
-
-    if (primary) {
-      $('#primary-style-pill').textContent = `首选方向 · ${primary.name} · ${Math.round((primary.score || 0) * 100)}%`;
-      $('#primary-vibes').textContent = (primary.keywords || []).join(' · ') || 'REFINED · VERSATILE · PERSONALIZED';
+    const limitations = Array.isArray(diag.limitations) ? diag.limitations.filter(Boolean) : [];
+    const limBox = $('#diagnosis-limitations');
+    if (limitations.length) {
+      limBox.hidden = false;
+      limBox.textContent = `观察说明：${limitations.join('；')}`;
+    } else {
+      limBox.hidden = true;
+      limBox.textContent = '';
     }
 
-    const tags = buildProfileTags(result.profile);
-    $('#profile-tags').innerHTML = tags.map(t => `<span>${escapeHtml(t)}</span>`).join('');
-    $('#profile-note').textContent = buildProfileSummary(result.profile);
+    $('#delete-result').hidden = Boolean(resObj.is_demo);
+  }
 
-    $('#delete-result').hidden = Boolean(result.is_demo);
+  function renderPlansGrid() {
+    const resObj = state.result;
+    if (!resObj) return;
+    const plans = Array.isArray(resObj.plans) ? resObj.plans : [];
 
     $('#plans-grid').innerHTML = plans
       .map((plan, idx) => {
         const isSelected = idx === state.selectedPlanIndex;
-        const safeName = escapeHtml(plan.name || '风格方案');
-        const posLabel = escapeHtml(POSITION_ZH[plan.position] || 'STYLE');
-        const scoreNum = Math.round(Number(plan.score || 0) * 100);
-        const resolvedImg = assetUrl(plan.image_url);
-        const comps = plan.components || {};
+        const isRecommended = plan.plan_id === resObj.recommended_plan_id;
+        const tier = PLAN_TIER_META[plan.plan_id] || { index: `0${idx + 1}`, zh: plan.plan_id, en: 'PLAN' };
+        const feasStatus = getPlanFeasibilityStatus(plan);
+        const feas = FEASIBILITY_META[feasStatus] || FEASIBILITY_META.needs_confirmation;
+        const imgStatus = plan.image_status || 'pending';
+        const resolvedUrl = imgStatus === 'ready' ? getCachedAssetUrl(resObj, plan.image_url) : '';
+        const details = plan.component_details || {};
 
-        const visualContent = resolvedImg
-          ? `<img src="${escapeHtml(resolvedImg)}" alt="${safeName}">`
-          : `
-            <div class="mood-canvas">
-              <div class="mood-canvas-top">
-                <span class="pos-tag">${posLabel}</span>
-                <span class="score-badge">${scoreNum}</span>
-              </div>
-              <div class="mood-emblem">${getCardEmblemSvg(idx)}</div>
-              <div class="mood-canvas-foot">
-                ${escapeHtml(translateComponent(comps.hairstyle))} · ${escapeHtml(translateComponent(comps.outfit))}
-              </div>
-            </div>`;
+        let visualInner = '';
+        if (imgStatus === 'ready' && resolvedUrl) {
+          const qcTag = plan.quality_status === 'unavailable'
+            ? '<span class="qc-subtle-tag">质感自检暂不可用</span>'
+            : '';
+          visualInner = `
+            <div class="card-top-badges">
+              ${isRecommended ? '<span class="rec-badge">★ 依据目标主推</span>' : '<span></span>'}
+              ${qcTag}
+            </div>
+            <img src="${escapeHtml(resolvedUrl)}" alt="${escapeHtml(plan.name || tier.zh)}">
+            <button class="img-download-pill" type="button" data-download-plan="${escapeHtml(plan.plan_id)}">保存此图</button>
+          `;
+        } else {
+          const isLoading = ['pending', 'generating', 'checking', 'retrying'].includes(imgStatus) ||
+            (imgStatus === 'ready' && !resolvedUrl);
+          const statusCopy = imgStatus === 'ready'
+            ? ['正在加载私有图片…', '已完成生成，正在通过安全通道加载预览']
+            : IMAGE_STATUS_COPY[imgStatus] || ['准备中', '请稍候'];
+          const detailNote = imgStatus === 'failed' && plan.image_note ? plan.image_note : statusCopy[1];
+          visualInner = `
+            <div class="card-top-badges">
+              ${isRecommended ? '<span class="rec-badge">★ 依据目标主推</span>' : '<span></span>'}
+            </div>
+            <div class="image-state-placeholder ${isLoading ? 'is-loading' : ''}">
+              ${isLoading ? '<span class="image-state-spinner" aria-hidden="true"></span>' : ''}
+              <strong>${escapeHtml(statusCopy[0])}</strong>
+              <small>${escapeHtml(detailNote)}</small>
+            </div>
+          `;
+        }
 
-        const compBadges = ['hairstyle', 'hair_color', 'eyewear', 'outfit']
-          .filter(k => comps[k])
-          .map(k => `<span>${escapeHtml(translateComponent(comps[k]))}</span>`)
+        const compChips = ['hairstyle', 'eyewear', 'outfit']
+          .map(k => details[k]?.name)
+          .filter(Boolean)
+          .map(name => `<span>${escapeHtml(name)}</span>`)
           .join('');
 
-        const noteHtml = plan.image_note
-          ? `<small class="plan-error-note">${escapeHtml(plan.image_note)}</small>`
-          : '';
-
         return `
-          <article class="style-card ${isSelected ? 'is-selected' : ''}" data-plan-idx="${idx}" tabindex="0" role="button">
-            <div class="card-visual tone-${idx % 4}">${visualContent}</div>
+          <article class="style-card ${isSelected ? 'is-selected' : ''} ${isRecommended ? 'is-recommended' : ''}" data-plan-idx="${idx}" tabindex="0" role="button">
+            <div class="card-visual v2-card-visual tone-${idx % 4}">${visualInner}</div>
             <div class="card-body">
               <div class="card-index-row">
-                <span>0${idx + 1} · ${posLabel}</span>
-                <b>匹配度 ${scoreNum}%</b>
+                <span>${tier.index} · ${tier.zh}</span>
+                <span class="feasibility-pill ${feas.cls}">${escapeHtml(feas.label)}</span>
               </div>
-              <h3>${safeName}</h3>
+              <h3>${escapeHtml(plan.name || tier.zh)}</h3>
+              <p class="card-headline">${escapeHtml(plan.design_intent || '')}</p>
               <p class="card-reason">${escapeHtml(plan.reason || '')}</p>
-              <div class="mini-comps">${compBadges}</div>
+              <div class="mini-comps">${compChips}</div>
               <div class="card-footer-row">
-                <span>${isSelected ? '当前查看色盘与单品' : '点击查看配色与拆解'}</span>
+                <span>${isSelected ? '当前查看下方详单与 Tony 卡' : '点击查看详单与 Tony 卡'}</span>
                 <span class="arrow-circle">→</span>
               </div>
-              ${noteHtml}
             </div>
           </article>`;
       })
@@ -884,10 +1175,22 @@
 
     document.querySelectorAll('.style-card').forEach(card => {
       const activate = () => {
-        state.selectedPlanIndex = Number(card.dataset.planIdx || 0);
-        render();
+        const nextIdx = Number(card.dataset.planIdx || 0);
+        if (nextIdx !== state.selectedPlanIndex) {
+          state.selectedPlanIndex = nextIdx;
+          const selected = plans[nextIdx];
+          if (selected?.plan_id) {
+            sendEvent('plan_viewed', selected.plan_id);
+          }
+          renderPlansGrid();
+          renderActivePlanDetails();
+          renderExportBar();
+        }
       };
-      card.addEventListener('click', activate);
+      card.addEventListener('click', event => {
+        if (event.target.closest('[data-download-plan]')) return;
+        activate();
+      });
       card.addEventListener('keydown', e => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
@@ -896,39 +1199,839 @@
       });
     });
 
-    renderActivePlanDetails();
+    document.querySelectorAll('[data-download-plan]').forEach(btn => {
+      btn.addEventListener('click', event => {
+        event.stopPropagation();
+        const planId = btn.dataset.downloadPlan;
+        const plan = plans.find(p => p.plan_id === planId);
+        if (plan) downloadSinglePlanImage(plan);
+      });
+    });
   }
 
-  // ==================== ACTIONS & HISTORY ====================
-  function loadHistory() {
-    try {
-      const parsed = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
+  function getComponentIconSvg(category, compId) {
+    if (category === 'hairstyle') {
+      return `<svg viewBox="0 0 64 52" width="54" height="44" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 32c0-13 7-21 16-21s16 8 16 21"/><path d="M18 24c5-2 10-6 14-11 4 5 9 9 14 11"/><path d="M22 33c0 7 4.5 12 10 12s10-5 10-12"/></svg>`;
+    }
+    if (category === 'eyewear') {
+      if (compId === 'none') {
+        return `<svg viewBox="0 0 64 40" width="56" height="36" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20c5-5 13-5 18 0M34 20c5-5 13-5 18 0"/><circle cx="21" cy="22" r="2" fill="currentColor"/><circle cx="43" cy="22" r="2" fill="currentColor"/></svg>`;
+      }
+      if (String(compId || '').includes('round')) {
+        return `<svg viewBox="0 0 64 40" width="58" height="36" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="21" r="9"/><circle cx="44" cy="21" r="9"/><path d="M29 20h6M6 19l5 1M53 20l5-1"/></svg>`;
+      }
+      return `<svg viewBox="0 0 64 40" width="58" height="36" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="10" y="13" width="18" height="14" rx="3"/><rect x="36" y="13" width="18" height="14" rx="3"/><path d="M28 19h8M5 17l5 1M54 18l5-1"/></svg>`;
+    }
+    return `<svg viewBox="0 0 64 52" width="54" height="44" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M23 11l9 8 9-8 11 7-4 14-6-3v15H22V29l-6 3-4-14 11-7Z"/><path d="M32 19v25"/></svg>`;
+  }
+
+  function renderActivePlanDetails() {
+    const resObj = state.result;
+    const plans = Array.isArray(resObj?.plans) ? resObj.plans : [];
+    const activePlan = plans[state.selectedPlanIndex] || plans[0];
+    if (!activePlan) return;
+
+    const tier = PLAN_TIER_META[activePlan.plan_id] || { zh: '方案' };
+    const details = activePlan.component_details || {};
+    const feasStatus = getPlanFeasibilityStatus(activePlan);
+    const feas = FEASIBILITY_META[feasStatus] || FEASIBILITY_META.needs_confirmation;
+
+    // 1. Palette
+    $('#active-palette-title').textContent = `${tier.zh} · ${activePlan.name}`;
+    const palette = Array.isArray(details.outfit?.palette) && details.outfit.palette.length
+      ? details.outfit.palette
+      : [
+          { name: '象牙白', hex: '#FAF8F3' },
+          { name: '深炭灰', hex: '#2D2E30' },
+          { name: '鼠尾草灰绿', hex: '#8A9680' },
+        ];
+    $('#dynamic-swatches').innerHTML = palette
+      .map(
+        sw => `
+          <div class="dyn-swatch">
+            <i style="background:${escapeHtml(sw.hex)}"></i>
+            <b>${escapeHtml(sw.name || '')}</b>
+            <small>${escapeHtml(sw.hex)}</small>
+          </div>`
+      )
+      .join('');
+
+    // 2. Feasibility + addressed observations
+    const feasBadge = $('#active-feasibility-badge');
+    feasBadge.textContent = feas.label;
+    feasBadge.className = `feasibility-badge ${feas.cls}`;
+    $('#active-feasibility-note').textContent = getPlanFeasibilityNote(activePlan);
+
+    const obsMap = new Map(
+      ((resObj.diagnosis && resObj.diagnosis.observations) || []).map(o => [o.id, o])
+    );
+    const addressedIds = Array.isArray(activePlan.addresses) ? activePlan.addresses : [];
+    $('#active-addressed-list').innerHTML = addressedIds
+      .map(obsId => {
+        const obs = obsMap.get(obsId);
+        if (!obs) return '';
+        return `<div class="addressed-item"><b>回应观察</b>${escapeHtml(obs.observation)}</div>`;
+      })
+      .filter(Boolean)
+      .join('');
+
+    // 3. Three-component breakdown
+    $('#atelier-title').textContent = `${activePlan.name} · 发型、镜框与上衣拆解`;
+    const compRows = [
+      { key: 'hairstyle', idx: '01', cat: '发型设计', detail: details.hairstyle, rawId: activePlan.components?.hairstyle },
+      { key: 'eyewear', idx: '02', cat: '镜框方案', detail: details.eyewear, rawId: activePlan.components?.eyewear },
+      { key: 'outfit', idx: '03', cat: '近脸上衣', detail: details.outfit, rawId: activePlan.components?.outfit },
+    ];
+    $('#atelier-grid').innerHTML = compRows
+      .map(
+        row => `
+          <div class="atelier-item">
+            <div class="atelier-icon-box">${getComponentIconSvg(row.key, row.rawId)}</div>
+            <small>${row.idx} · ${row.cat}</small>
+            <b>${escapeHtml(row.detail?.name || row.rawId || '待定')}</b>
+            <p>${escapeHtml(row.detail?.tip || '')}</p>
+          </div>`
+      )
+      .join('');
+
+    // 4. Barber Card (Tony Brief)
+    const barber = activePlan.barber_card || {};
+    const hairTitle = barber.title || details.hairstyle?.name || activePlan.name;
+    $('#barber-card-title').textContent = `${hairTitle} · 到店沟通卡`;
+    $('#barber-rows').innerHTML = BARBER_FIELDS.map(f => {
+      const valueText = f.key === 'confirm'
+        ? formatConfirmField(barber.confirm)
+        : (barber[f.key] || '结合现场发质与理发师沟通确认。');
+      const safeHtml = escapeHtml(valueText).replace(/\n/g, '<br>');
+      return `
+        <div class="barber-cell ${f.full ? 'is-full' : ''}">
+          <small>${f.label}</small>
+          <p>${safeHtml}</p>
+        </div>`;
+    }).join('');
+
+    // 5. Ordered Action Steps
+    const steps = [...(activePlan.action_steps || [])].sort((a, b) => Number(a.order || 0) - Number(b.order || 0));
+    $('#action-steps-list').innerHTML = steps
+      .map(
+        (step, idx) => `
+          <li class="action-step-item">
+            <span class="step-num">${step.order || idx + 1}</span>
+            <div class="step-content">
+              <p>${escapeHtml(step.action || '')}</p>
+              <span class="budget-pill">${escapeHtml(BUDGET_ZH[step.budget_band] || '建议尝试')}</span>
+            </div>
+          </li>`
+      )
+      .join('');
+  }
+
+  function renderExportBar() {
+    const resObj = state.result;
+    if (!resObj) return;
+    const plans = Array.isArray(resObj.plans) ? resObj.plans : [];
+    const activePlan = plans[state.selectedPlanIndex] || plans[0];
+    const readyPlans = plans.filter(p => p.image_status === 'ready');
+    const hasOriginal = Boolean(getCachedAssetUrl(resObj, resObj.original_image_url) || state.previewUrl);
+    const activeImgReady = Boolean(activePlan && activePlan.image_status === 'ready' && getCachedAssetUrl(resObj, activePlan.image_url));
+
+    const compBtn = $('#export-comparison-btn');
+    const decBtn = $('#export-decision-btn');
+    const barberBtn = $('#export-barber-btn');
+
+    compBtn.disabled = !(hasOriginal && activeImgReady);
+    decBtn.disabled = readyPlans.length === 0;
+    barberBtn.disabled = !activePlan;
+
+    if (readyPlans.length === 0) {
+      $('#export-hint').textContent = '理发师沟通卡已就绪，效果图生成完成后即可导出对比图与好友决策卡';
+    } else if (!activeImgReady) {
+      $('#export-hint').textContent = '当前选中方案暂无效果图；你仍可导出好友决策卡与本方案理发师沟通卡';
+    } else {
+      $('#export-hint').textContent = `当前选中「${activePlan.name}」，可一键导出高清对比图、好友决策卡与理发师沟通卡`;
     }
   }
 
-  function saveHistory(resultObj) {
-    const entryId = resultObj?.id || String(Date.now());
-    const list = loadHistory().filter(item => String(item.id) !== String(entryId) && item.result?.id !== entryId);
-    list.unshift({
-      id: entryId,
-      date: new Date().toLocaleString('zh-CN'),
-      result: resultObj,
-    });
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 10)));
-    return entryId;
+  function syncFeedbackSection() {
+    const resObj = state.result;
+    const panel = $('#feedback-panel');
+    if (!resObj || resObj.is_demo || !['completed', 'partial'].includes(resObj.status)) {
+      panel.hidden = true;
+      return;
+    }
+
+    panel.hidden = false;
+    const plans = Array.isArray(resObj.plans) ? resObj.plans : [];
+
+    if (state.feedbackReportId !== resObj.id) {
+      state.feedbackReportId = resObj.id;
+      state.feedbackSubmissionId = generateUuid();
+      state.feedbackSubmitted = false;
+      state.feedbackDraft = {
+        identity: '',
+        favorite_plan_id: '',
+        try_plan_id: '',
+        surprise: '',
+        issues: [],
+        comment: '',
+      };
+      $('#fb-comment').value = '';
+      $('#fb-error').textContent = '';
+      $('#feedback-status-pill').hidden = true;
+      $('#feedback-submit-btn').disabled = false;
+      $('#feedback-submit-btn').textContent = '提交反馈';
+      document.querySelectorAll('#feedback-form .fb-pill').forEach(p => p.classList.remove('active'));
+    }
+
+    const renderPlanChoiceButtons = (containerId, noneLabel, fieldName) => {
+      const container = $(containerId);
+      if (!container) return;
+      const buttonsHtml = plans
+        .map(plan => {
+          const tier = PLAN_TIER_META[plan.plan_id]?.zh || plan.plan_id;
+          const isReady = plan.image_status === 'ready';
+          const isActive = state.feedbackDraft[fieldName] === plan.plan_id;
+          const label = isReady ? `${tier} · ${plan.name}` : `${tier}（未成图）`;
+          return `<button type="button" class="fb-pill ${isActive ? 'active' : ''}" data-value="${escapeHtml(plan.plan_id)}" ${isReady ? '' : 'disabled'}>${escapeHtml(label)}</button>`;
+        })
+        .join('');
+      const noneActive = state.feedbackDraft[fieldName] === 'none';
+      container.innerHTML = `${buttonsHtml}<button type="button" class="fb-pill ${noneActive ? 'active' : ''}" data-value="none">${noneLabel}</button>`;
+    };
+
+    renderPlanChoiceButtons('#fb-favorite-options', '都不太喜欢', 'favorite_plan_id');
+    renderPlanChoiceButtons('#fb-try-options', '目前还不敢剪', 'try_plan_id');
   }
 
+  function renderFullResults() {
+    renderProgressiveBanner();
+    renderDiagnosis();
+    renderPlansGrid();
+    renderActivePlanDetails();
+    renderExportBar();
+    syncFeedbackSection();
+  }
+
+  // ==================== FEEDBACK INTERACTION ====================
+  $('#feedback-form').addEventListener('click', event => {
+    const btn = event.target.closest('.fb-pill');
+    if (!btn || btn.disabled || state.feedbackSubmitted) return;
+
+    const singleGroup = btn.closest('[data-fb-group]');
+    if (singleGroup) {
+      const field = singleGroup.dataset.fbGroup;
+      state.feedbackDraft[field] = btn.dataset.value;
+      singleGroup.querySelectorAll('.fb-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      $('#fb-error').textContent = '';
+      return;
+    }
+
+    const multiGroup = btn.closest('[data-fb-multi]');
+    if (multiGroup) {
+      const val = btn.dataset.value;
+      const idx = state.feedbackDraft.issues.indexOf(val);
+      if (idx >= 0) {
+        state.feedbackDraft.issues.splice(idx, 1);
+        btn.classList.remove('active');
+      } else {
+        state.feedbackDraft.issues.push(val);
+        btn.classList.add('active');
+      }
+    }
+  });
+
+  $('#feedback-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const resObj = state.result;
+    if (!resObj || resObj.is_demo || !state.accessToken || state.feedbackSubmitted) return;
+
+    const fbError = $('#fb-error');
+    const draft = state.feedbackDraft;
+    if (!draft.identity || !draft.favorite_plan_id || !draft.try_plan_id || !draft.surprise) {
+      fbError.textContent = '请先完成前 4 项必选反馈（像不像本人、最喜欢哪套、真敢剪哪套、惊喜感）。';
+      return;
+    }
+
+    fbError.textContent = '';
+    const submitBtn = $('#feedback-submit-btn');
+    submitBtn.disabled = true;
+    submitBtn.textContent = '提交中…';
+
+    try {
+      const base = await ensureApiBase();
+      const response = await fetch(`${base}/api/jobs/${encodeURIComponent(resObj.id)}/feedback`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...authHeaders(state.accessToken),
+        },
+        body: JSON.stringify({
+          submission_id: state.feedbackSubmissionId || generateUuid(),
+          cohort: resObj.cohort || 'unknown',
+          identity: draft.identity,
+          favorite_plan_id: draft.favorite_plan_id,
+          try_plan_id: draft.try_plan_id,
+          surprise: draft.surprise,
+          issues: draft.issues,
+          comment: ($('#fb-comment').value || '').trim().slice(0, 500),
+          price_intent: 'not_asked',
+        }),
+      });
+      const body = await safeJson(response);
+      if (!response.ok) {
+        throw new Error(body.detail || `提交反馈失败（HTTP ${response.status}）`);
+      }
+      state.feedbackSubmitted = true;
+      $('#feedback-status-pill').hidden = false;
+      submitBtn.textContent = '感谢反馈，已记录';
+    } catch (err) {
+      fbError.textContent = err?.message || '提交失败，请稍后重试。';
+      submitBtn.disabled = false;
+      submitBtn.textContent = '提交反馈';
+    }
+  });
+
+  // ==================== HTML5 CANVAS EXPORTERS ====================
+  async function waitForFonts() {
+    if (!document.fonts || !document.fonts.ready) return;
+    await Promise.race([
+      document.fonts.ready.catch(() => {}),
+      new Promise(resolve => setTimeout(resolve, 1500)),
+    ]);
+  }
+
+  function loadImageElement(src) {
+    return new Promise((resolve, reject) => {
+      if (!src) {
+        reject(new Error('缺少图片资源'));
+        return;
+      }
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('图片加载失败'));
+      img.src = src;
+    });
+  }
+
+  function drawRoundedRectPath(ctx, x, y, w, h, r) {
+    const radius = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.arcTo(x + w, y, x + w, y + h, radius);
+    ctx.arcTo(x + w, y + h, x, y + h, radius);
+    ctx.arcTo(x, y + h, x, y, radius);
+    ctx.arcTo(x, y, x + w, y, radius);
+    ctx.closePath();
+  }
+
+  function drawImageCover(ctx, img, x, y, w, h, radius = 16) {
+    ctx.save();
+    drawRoundedRectPath(ctx, x, y, w, h, radius);
+    ctx.clip();
+    const imgRatio = img.naturalWidth / Math.max(1, img.naturalHeight);
+    const boxRatio = w / Math.max(1, h);
+    let drawW = w;
+    let drawH = h;
+    let offsetX = x;
+    let offsetY = y;
+    if (imgRatio > boxRatio) {
+      drawH = h;
+      drawW = h * imgRatio;
+      offsetX = x - (drawW - w) / 2;
+    } else {
+      drawW = w;
+      drawH = w / imgRatio;
+      offsetY = y - (drawH - h) * 0.25;
+    }
+    ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+    ctx.restore();
+  }
+
+  function wrapCanvasText(ctx, text, maxWidth) {
+    const clean = String(text || '').trim();
+    if (!clean) return [];
+    const lines = [];
+    for (const paragraph of clean.split(/\n+/)) {
+      let current = '';
+      for (const ch of [...paragraph]) {
+        const next = current + ch;
+        if (ctx.measureText(next).width > maxWidth && current) {
+          lines.push(current);
+          current = ch === ' ' ? '' : ch;
+        } else {
+          current = next;
+        }
+      }
+      if (current) lines.push(current);
+    }
+    return lines;
+  }
+
+  function downloadCanvasPng(canvas, filename) {
+    return new Promise((resolve, reject) => {
+      canvas.toBlob(blob => {
+        if (!blob) {
+          reject(new Error('画布导出失败，请稍后重试'));
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        resolve();
+      }, 'image/png');
+    });
+  }
+
+  async function resolveOriginalSrc(resObj) {
+    const cached = getCachedAssetUrl(resObj, resObj.original_image_url);
+    if (cached) return cached;
+    if (resObj.original_image_url && !resObj.is_demo) {
+      const fetched = await fetchPrivateImage(resObj, resObj.original_image_url, state.accessToken);
+      if (fetched) return fetched;
+    }
+    return state.previewUrl || '';
+  }
+
+  async function resolvePlanSrc(resObj, plan) {
+    if (!plan || plan.image_status !== 'ready' || !plan.image_url) return '';
+    const cached = getCachedAssetUrl(resObj, plan.image_url);
+    if (cached) return cached;
+    if (!resObj.is_demo) {
+      return fetchPrivateImage(resObj, plan.image_url, state.accessToken);
+    }
+    return plan.image_url;
+  }
+
+  async function downloadSinglePlanImage(plan) {
+    const resObj = state.result;
+    if (!resObj || !plan || plan.image_status !== 'ready') return;
+    $('#export-error').textContent = '';
+    try {
+      const src = await resolvePlanSrc(resObj, plan);
+      if (!src) throw new Error('效果图尚未加载完成，请稍后重试');
+      const response = await fetch(src);
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `styleai-${plan.plan_id}.png`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      sendEvent('image_downloaded', plan.plan_id);
+    } catch (err) {
+      $('#export-error').textContent = err?.message || '图片保存失败，请重试。';
+    }
+  }
+
+  async function exportComparisonCard() {
+    const resObj = state.result;
+    if (!resObj) return;
+    const plan = (resObj.plans || [])[state.selectedPlanIndex] || resObj.plans?.[0];
+    if (!plan) return;
+
+    const errEl = $('#export-error');
+    const btn = $('#export-comparison-btn');
+    errEl.textContent = '';
+    btn.disabled = true;
+    const origText = btn.textContent;
+    btn.textContent = '合成中…';
+
+    try {
+      await waitForFonts();
+      const [origSrc, afterSrc] = await Promise.all([
+        resolveOriginalSrc(resObj),
+        resolvePlanSrc(resObj, plan),
+      ]);
+      const [origImg, afterImg] = await Promise.all([
+        loadImageElement(origSrc),
+        loadImageElement(afterSrc),
+      ]);
+
+      const W = 1440;
+      const pad = 64;
+      const gap = 36;
+      const cardW = (W - pad * 2 - gap) / 2;
+      const imgH = Math.round(cardW * 1.18);
+
+      const measureCanvas = document.createElement('canvas');
+      const mctx = measureCanvas.getContext('2d');
+      mctx.font = '400 24px -apple-system, "PingFang SC", sans-serif';
+      const whyLines = wrapCanvasText(mctx, plan.reason || '', W - pad * 2 - 48);
+
+      const headerH = 142;
+      const captionH = 56;
+      const summaryBoxH = 110 + whyLines.length * 36;
+      const footerH = 74;
+      const H = pad + headerH + captionH + imgH + 34 + summaryBoxH + footerH + pad;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#FAF8F3';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = '#78746C';
+      ctx.font = '600 18px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText('STYLE AI · PERSONAL MAKEOVER COMPARISON', pad, pad + 26);
+
+      const tierZh = PLAN_TIER_META[plan.plan_id]?.zh || '改造方案';
+      ctx.fillStyle = '#1A1A1A';
+      ctx.font = '600 50px "Noto Serif SC", "Cormorant Garamond", Georgia, serif';
+      ctx.fillText(`${tierZh} · ${plan.name}`, pad, pad + 88);
+
+      ctx.fillStyle = '#6B7B58';
+      ctx.font = '500 24px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText(plan.design_intent || '', pad, pad + 126);
+
+      const imgTop = pad + headerH + captionH;
+
+      ctx.fillStyle = '#78746C';
+      ctx.font = '600 20px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText('BEFORE · 当前照片', pad, imgTop - 18);
+      ctx.fillStyle = '#6B7B58';
+      ctx.fillText(`AFTER · ${plan.name}`, pad + cardW + gap, imgTop - 18);
+
+      drawImageCover(ctx, origImg, pad, imgTop, cardW, imgH, 20);
+      drawImageCover(ctx, afterImg, pad + cardW + gap, imgTop, cardW, imgH, 20);
+
+      ctx.strokeStyle = '#E7E3DA';
+      ctx.lineWidth = 2;
+      drawRoundedRectPath(ctx, pad, imgTop, cardW, imgH, 20);
+      ctx.stroke();
+      drawRoundedRectPath(ctx, pad + cardW + gap, imgTop, cardW, imgH, 20);
+      ctx.stroke();
+
+      const boxY = imgTop + imgH + 34;
+      ctx.fillStyle = '#FFFFFF';
+      drawRoundedRectPath(ctx, pad, boxY, W - pad * 2, summaryBoxH, 18);
+      ctx.fill();
+      ctx.strokeStyle = '#E7E3DA';
+      ctx.stroke();
+
+      const details = plan.component_details || {};
+      const compSummary = [
+        details.hairstyle?.name ? `发型：${details.hairstyle.name}` : '',
+        details.eyewear?.name ? `镜框：${details.eyewear.name}` : '',
+        details.outfit?.name ? `上衣：${details.outfit.name}` : '',
+      ].filter(Boolean).join('   |   ');
+
+      ctx.fillStyle = '#1A1A1A';
+      ctx.font = '600 23px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText(compSummary, pad + 26, boxY + 48);
+
+      ctx.fillStyle = '#3D3B37';
+      ctx.font = '400 24px -apple-system, "PingFang SC", sans-serif';
+      whyLines.forEach((line, idx) => {
+        ctx.fillText(line, pad + 26, boxY + 94 + idx * 36);
+      });
+
+      ctx.fillStyle = '#78746C';
+      ctx.font = '400 18px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText(AI_DISCLAIMER, pad, H - pad + 8);
+
+      await downloadCanvasPng(canvas, `styleai-comparison-${plan.plan_id}.png`);
+      sendEvent('comparison_downloaded', null);
+    } catch (err) {
+      errEl.textContent = err?.message || '导出高清对比图失败，请重试。';
+    } finally {
+      btn.textContent = origText;
+      renderExportBar();
+    }
+  }
+
+  async function exportDecisionCard() {
+    const resObj = state.result;
+    if (!resObj) return;
+    const plans = Array.isArray(resObj.plans) ? resObj.plans : [];
+    if (!plans.length) return;
+
+    const errEl = $('#export-error');
+    const btn = $('#export-decision-btn');
+    errEl.textContent = '';
+    btn.disabled = true;
+    const origText = btn.textContent;
+    btn.textContent = '合成中…';
+
+    try {
+      await waitForFonts();
+      const origSrc = await resolveOriginalSrc(resObj);
+      const origImg = origSrc ? await loadImageElement(origSrc).catch(() => null) : null;
+      const planImgs = await Promise.all(
+        plans.map(async p => {
+          const src = await resolvePlanSrc(resObj, p);
+          if (!src) return null;
+          return loadImageElement(src).catch(() => null);
+        })
+      );
+
+      const W = 1440;
+      const pad = 56;
+      const gap = 24;
+      const colW = (W - pad * 2 - gap * 2) / 3;
+      const imgH = Math.round(colW * 1.24);
+      const headerH = 166;
+      const cardTextH = 176;
+      const footerH = 84;
+      const H = pad + headerH + imgH + cardTextH + footerH + pad;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#FAF8F3';
+      ctx.fillRect(0, 0, W, H);
+
+      let titleX = pad;
+      if (origImg) {
+        drawImageCover(ctx, origImg, pad, pad + 6, 108, 128, 14);
+        ctx.strokeStyle = '#DAD7D1';
+        ctx.lineWidth = 2;
+        drawRoundedRectPath(ctx, pad, pad + 6, 108, 128, 14);
+        ctx.stroke();
+        titleX = pad + 132;
+      }
+
+      ctx.fillStyle = '#6B7B58';
+      ctx.font = '600 18px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText('STYLE AI · FRIEND VOTE CARD', titleX, pad + 34);
+
+      ctx.fillStyle = '#1A1A1A';
+      ctx.font = '600 44px "Noto Serif SC", "Cormorant Garamond", Georgia, serif';
+      ctx.fillText('帮我挑一套？回复 1 / 2 / 3', titleX, pad + 90);
+
+      ctx.fillStyle = '#78746C';
+      ctx.font = '400 21px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText('左为当前参考照，下方三套按日常到突破拉开变化幅度', titleX, pad + 128);
+
+      const cardTop = pad + headerH;
+      plans.slice(0, 3).forEach((plan, idx) => {
+        const x = pad + idx * (colW + gap);
+        const cardH = imgH + cardTextH;
+        const isRec = plan.plan_id === resObj.recommended_plan_id;
+        const tier = PLAN_TIER_META[plan.plan_id] || { index: `0${idx + 1}`, zh: plan.plan_id };
+
+        ctx.fillStyle = '#FFFFFF';
+        drawRoundedRectPath(ctx, x, cardTop, colW, cardH, 18);
+        ctx.fill();
+        ctx.strokeStyle = isRec ? '#6B7B58' : '#E7E3DA';
+        ctx.lineWidth = isRec ? 3 : 2;
+        ctx.stroke();
+
+        const img = planImgs[idx];
+        if (img) {
+          drawImageCover(ctx, img, x + 12, cardTop + 12, colW - 24, imgH - 12, 14);
+        } else {
+          ctx.fillStyle = '#EAE5DC';
+          drawRoundedRectPath(ctx, x + 12, cardTop + 12, colW - 24, imgH - 12, 14);
+          ctx.fill();
+          ctx.fillStyle = '#78746C';
+          ctx.font = '500 22px -apple-system, "PingFang SC", sans-serif';
+          ctx.fillText('该套效果图未生成', x + 110, cardTop + imgH / 2);
+        }
+
+        ctx.fillStyle = isRec ? '#6B7B58' : '#1A1A1A';
+        drawRoundedRectPath(ctx, x + 24, cardTop + 24, isRec ? 186 : 126, 38, 19);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '600 18px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText(isRec ? `${idx + 1} · ${tier.zh} ★` : `${idx + 1} · ${tier.zh}`, x + 38, cardTop + 49);
+
+        const textY = cardTop + imgH + 34;
+        ctx.fillStyle = '#1A1A1A';
+        ctx.font = '600 28px "Noto Serif SC", Georgia, serif';
+        ctx.fillText(plan.name || tier.zh, x + 22, textY);
+
+        ctx.fillStyle = '#6B7B58';
+        ctx.font = '500 18px -apple-system, "PingFang SC", sans-serif';
+        const headLines = wrapCanvasText(ctx, plan.design_intent || '', colW - 44).slice(0, 2);
+        headLines.forEach((line, li) => {
+          ctx.fillText(line, x + 22, textY + 36 + li * 26);
+        });
+
+        const hair = plan.component_details?.hairstyle?.name || '';
+        const eye = plan.component_details?.eyewear?.name || '';
+        ctx.fillStyle = '#78746C';
+        ctx.font = '400 17px -apple-system, "PingFang SC", sans-serif';
+        const compLine = [hair, eye].filter(Boolean).join(' · ');
+        ctx.fillText(compLine.slice(0, 22), x + 22, cardTop + cardH - 22);
+      });
+
+      ctx.fillStyle = '#78746C';
+      ctx.font = '400 18px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText(AI_DISCLAIMER, pad, H - pad + 10);
+
+      await downloadCanvasPng(canvas, `styleai-decision-card-${resObj.id || Date.now()}.png`);
+      sendEvent('decision_card_downloaded', null);
+    } catch (err) {
+      errEl.textContent = err?.message || '导出好友决策卡失败，请重试。';
+    } finally {
+      btn.textContent = origText;
+      renderExportBar();
+    }
+  }
+
+  async function exportBarberCard() {
+    const resObj = state.result;
+    if (!resObj) return;
+    const plan = (resObj.plans || [])[state.selectedPlanIndex] || resObj.plans?.[0];
+    if (!plan) return;
+
+    const errEl = $('#export-error');
+    const btn = $('#export-barber-btn');
+    errEl.textContent = '';
+    btn.disabled = true;
+    const origText = btn.textContent;
+    btn.textContent = '合成中…';
+
+    try {
+      await waitForFonts();
+      const planSrc = await resolvePlanSrc(resObj, plan);
+      const planImg = planSrc ? await loadImageElement(planSrc).catch(() => null) : null;
+
+      const W = 1080;
+      const pad = 56;
+      const innerW = W - pad * 2;
+      const barber = plan.barber_card || {};
+      const details = plan.component_details || {};
+      const hairName = barber.title || details.hairstyle?.name || plan.name || '推荐发型';
+      const feasStatus = getPlanFeasibilityStatus(plan);
+      const feas = FEASIBILITY_META[feasStatus] || FEASIBILITY_META.needs_confirmation;
+      const feasNote = getPlanFeasibilityNote(plan);
+
+      const mCanvas = document.createElement('canvas');
+      const mctx = mCanvas.getContext('2d');
+      mctx.font = '400 24px -apple-system, "PingFang SC", sans-serif';
+
+      const blocks = BARBER_FIELDS.map(f => {
+        const text = f.key === 'confirm'
+          ? formatConfirmField(barber.confirm)
+          : (barber[f.key] || '结合现场发质与理发师沟通确认。');
+        const lines = wrapCanvasText(mctx, text, innerW - 48);
+        const h = 64 + Math.max(1, lines.length) * 35;
+        return { ...f, lines, h };
+      });
+
+      const feasLines = wrapCanvasText(mctx, feasNote, innerW - (planImg ? 320 : 48));
+      const heroBoxH = planImg ? 340 : 140 + feasLines.length * 34;
+      const blocksTotalH = blocks.reduce((acc, b) => acc + b.h + 16, 0);
+      const headerH = 128;
+      const footerH = 82;
+      const H = pad + headerH + heroBoxH + 28 + blocksTotalH + footerH + pad;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#FAF8F3';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = '#6B7B58';
+      ctx.font = '600 18px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText('STYLE AI · BARBER BRIEF / 理发师沟通卡', pad, pad + 26);
+
+      ctx.fillStyle = '#1A1A1A';
+      ctx.font = '600 46px "Noto Serif SC", "Cormorant Garamond", Georgia, serif';
+      ctx.fillText(hairName, pad, pad + 88);
+
+      const heroY = pad + headerH;
+      ctx.fillStyle = '#FFFFFF';
+      drawRoundedRectPath(ctx, pad, heroY, innerW, heroBoxH, 20);
+      ctx.fill();
+      ctx.strokeStyle = '#E7E3DA';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      let infoX = pad + 28;
+      if (planImg) {
+        drawImageCover(ctx, planImg, pad + 20, heroY + 20, 250, heroBoxH - 40, 14);
+        infoX = pad + 298;
+      }
+
+      ctx.fillStyle = '#E9EDE3';
+      drawRoundedRectPath(ctx, infoX, heroY + 28, 240, 38, 19);
+      ctx.fill();
+      ctx.fillStyle = '#6B7B58';
+      ctx.font = '600 19px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText(feas.label, infoX + 20, heroY + 54);
+
+      const tierZh = PLAN_TIER_META[plan.plan_id]?.zh || '改造方案';
+      ctx.fillStyle = '#1A1A1A';
+      ctx.font = '600 28px "Noto Serif SC", Georgia, serif';
+      ctx.fillText(`${tierZh} · ${plan.name}`, infoX, heroY + 108);
+
+      ctx.fillStyle = '#3D3B37';
+      ctx.font = '400 23px -apple-system, "PingFang SC", sans-serif';
+      feasLines.slice(0, 5).forEach((line, idx) => {
+        ctx.fillText(line, infoX, heroY + 150 + idx * 34);
+      });
+
+      let curY = heroY + heroBoxH + 28;
+      blocks.forEach(block => {
+        ctx.fillStyle = block.full ? '#E9EDE3' : '#FFFFFF';
+        drawRoundedRectPath(ctx, pad, curY, innerW, block.h, 16);
+        ctx.fill();
+        ctx.strokeStyle = block.full ? '#CFD9C2' : '#E7E3DA';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = block.full ? '#6B7B58' : '#78746C';
+        ctx.font = '600 18px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText(block.label, pad + 24, curY + 34);
+
+        ctx.fillStyle = '#1A1A1A';
+        ctx.font = '400 24px -apple-system, "PingFang SC", sans-serif';
+        block.lines.forEach((line, li) => {
+          ctx.fillText(line, pad + 24, curY + 72 + li * 35);
+        });
+
+        curY += block.h + 16;
+      });
+
+      ctx.fillStyle = '#78746C';
+      ctx.font = '400 17px -apple-system, "PingFang SC", sans-serif';
+      const discLines = wrapCanvasText(ctx, AI_DISCLAIMER, innerW);
+      discLines.forEach((line, idx) => {
+        ctx.fillText(line, pad, curY + 30 + idx * 24);
+      });
+
+      await downloadCanvasPng(canvas, `styleai-barber-card-${plan.plan_id}.png`);
+      sendEvent('barber_card_downloaded', plan.plan_id);
+    } catch (err) {
+      errEl.textContent = err?.message || '导出理发师沟通卡失败，请重试。';
+    } finally {
+      btn.textContent = origText;
+      renderExportBar();
+    }
+  }
+
+  $('#export-comparison-btn').addEventListener('click', exportComparisonCard);
+  $('#export-decision-btn').addEventListener('click', exportDecisionCard);
+  $('#export-barber-btn').addEventListener('click', exportBarberCard);
+
+  // ==================== COPY, DELETE, RESET & HISTORY DIALOG ====================
   function resetToHomeUpload() {
     state.run += 1;
     state.jobId = null;
-    state.activeHistoryId = null;
+    state.accessToken = null;
+    state.hasInitializedSelection = false;
+    state.viewedReportId = null;
     clearTimeout(state.timer);
     state.controller?.abort();
     state.controller = null;
     state.result = null;
+    revokeAllBlobUrls();
     primaryCta.disabled = false;
     clearPhoto();
     show('home');
@@ -937,76 +2040,151 @@
   $('#retest-btn').addEventListener('click', resetToHomeUpload);
 
   $('#copy-btn').addEventListener('click', async () => {
-    if (!state.result?.plans) return;
-    const text = state.result.plans
+    const resObj = state.result;
+    if (!resObj?.plans) return;
+    const diagSummary = resObj.diagnosis?.summary ? `【当前诊断】\n${resObj.diagnosis.summary}\n\n` : '';
+    const planText = resObj.plans
       .map(plan => {
-        const comps = plan.components || {};
-        const compLine = ['hairstyle', 'hair_color', 'eyewear', 'outfit']
-          .filter(k => comps[k])
-          .map(k => `${COMPONENT_CATEGORY_ZH[k]}：${translateComponent(comps[k])}`)
-          .join(' / ');
-        return `【${plan.name}】（匹配度 ${Math.round((plan.score || 0) * 100)}%）\n${plan.reason}\n造型拆解：${compLine}`;
+        const tier = PLAN_TIER_META[plan.plan_id]?.zh || plan.plan_id;
+        const details = plan.component_details || {};
+        const isRec = plan.plan_id === resObj.recommended_plan_id ? ' ★主推' : '';
+        const feasStatus = getPlanFeasibilityStatus(plan);
+        const feasNote = getPlanFeasibilityNote(plan);
+        return [
+          `【${tier} · ${plan.name}${isRec}】`,
+          plan.reason,
+          `发型：${details.hairstyle?.name || '-'} / 镜框：${details.eyewear?.name || '-'} / 上衣：${details.outfit?.name || '-'}`,
+          `可行性：${FEASIBILITY_META[feasStatus]?.label || ''}（${feasNote}）`,
+        ].join('\n');
       })
       .join('\n\n');
-    await navigator.clipboard?.writeText(text);
+
+    await navigator.clipboard?.writeText(`${diagSummary}${planText}`);
     $('#copy-btn').textContent = '已复制摘要';
     setTimeout(() => {
-      $('#copy-btn').textContent = '复制摘要';
+      $('#copy-btn').textContent = '复制文字摘要';
     }, 1500);
   });
 
-  $('#download-btn').addEventListener('click', () => {
-    if (!state.result) return;
-    const blobUrl = URL.createObjectURL(
-      new Blob([JSON.stringify(state.result, null, 2)], { type: 'application/json' })
-    );
-    const link = document.createElement('a');
-    link.href = blobUrl;
-    link.download = `styleai-report-${state.result.id || Date.now()}.json`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+  $('#copy-barber-btn').addEventListener('click', async () => {
+    const plan = (state.result?.plans || [])[state.selectedPlanIndex];
+    if (!plan) return;
+    const barber = plan.barber_card || {};
+    const hairName = barber.title || plan.component_details?.hairstyle?.name || plan.name;
+    const text = [
+      `【理发师沟通卡 · ${hairName}】`,
+      `顶部：${barber.top || ''}`,
+      `两侧：${barber.sides || ''}`,
+      `前额/刘海：${barber.fringe || ''}`,
+      `后部：${barber.back || ''}`,
+      `日常打理：${barber.styling || ''}`,
+      `到店确认：\n${formatConfirmField(barber.confirm)}`,
+    ].join('\n');
+    await navigator.clipboard?.writeText(text);
+    $('#copy-barber-btn').textContent = '已复制话术';
+    setTimeout(() => {
+      $('#copy-barber-btn').textContent = '复制理发师话术';
+    }, 1500);
   });
 
   $('#delete-result').addEventListener('click', async () => {
     const current = state.result;
-    const targetId = current?.id || state.activeHistoryId;
+    if (!current || current.is_demo) return;
+    const targetId = current.id;
+    const token = state.accessToken;
+    const delError = $('#delete-error');
+    const delBtn = $('#delete-result');
+    delError.textContent = '';
 
-    if (targetId) {
-      const remaining = loadHistory().filter(
-        item => String(item.id) !== String(targetId) && item.result?.id !== targetId
-      );
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(remaining));
-      refreshHistoryBadge();
+    if (!targetId || !JOB_ID_RE.test(targetId) || !token) {
+      delError.textContent = '缺少有效的任务凭据，无法确认删除。';
+      return;
     }
 
-    if (current?.id && JOB_ID_RE.test(current.id)) {
-      try {
-        const base = await ensureApiBase();
-        await fetch(`${base}/api/jobs/${encodeURIComponent(current.id)}`, { method: 'DELETE' });
-      } catch {
-        // Ignore network errors during cleanup
+    delBtn.disabled = true;
+    try {
+      const base = await ensureApiBase();
+      const res = await fetch(`${base}/api/jobs/${encodeURIComponent(targetId)}`, {
+        method: 'DELETE',
+        headers: authHeaders(token),
+      });
+      if (res.status === 200 || res.status === 404) {
+        removeHistoryEntry(targetId);
+        resetToHomeUpload();
+        return;
       }
+      const body = await safeJson(res).catch(() => ({}));
+      throw new Error(body.detail || `删除失败（HTTP ${res.status}）`);
+    } catch (err) {
+      delError.textContent = `${err?.message || '网络异常'}，本地历史已保留以便重试。`;
+    } finally {
+      delBtn.disabled = false;
     }
-    resetToHomeUpload();
   });
 
   const dialog = $('#history-dialog');
+  async function openHistoryEntry(entry) {
+    const errEl = $('#history-error');
+    errEl.textContent = '';
+    try {
+      const base = await ensureApiBase();
+      const res = await fetch(`${base}/api/results/${encodeURIComponent(entry.id)}`, {
+        headers: authHeaders(entry.access_token),
+        cache: 'no-store',
+      });
+      if (res.status === 404 || res.status === 403) {
+        removeHistoryEntry(entry.id);
+        renderHistory();
+        errEl.textContent = '该历史报告已过期或已从服务端删除，已自动从列表移除。';
+        return;
+      }
+      const payload = await safeJson(res);
+      if (!res.ok) {
+        throw new Error(payload.detail || `加载报告失败（HTTP ${res.status}）`);
+      }
+
+      state.run += 1;
+      clearTimeout(state.timer);
+      state.controller?.abort();
+      state.controller = null;
+      state.jobId = null;
+      revokeAllBlobUrls();
+
+      state.accessToken = entry.access_token;
+      state.result = payload;
+      state.hasInitializedSelection = true;
+      const recIdx = (payload.plans || []).findIndex(p => p.plan_id === payload.recommended_plan_id);
+      state.selectedPlanIndex = recIdx >= 0 ? recIdx : 0;
+
+      renderFullResults();
+      prefetchReadyAssets(payload);
+      dialog.close();
+      show('results');
+      if (state.viewedReportId !== payload.id) {
+        state.viewedReportId = payload.id;
+        sendEvent('report_viewed', null);
+      }
+    } catch (err) {
+      errEl.textContent = err?.message || '无法连接服务端读取该报告，请稍后重试。';
+    }
+  }
+
   function renderHistory() {
     const history = loadHistory();
     const listEl = $('#history-list');
     if (!history.length) {
-      listEl.innerHTML = '<p class="empty-state">暂无历史诊断记录，上传照片体验一次吧。</p>';
+      listEl.innerHTML = '<p class="empty-state">暂无 24 小时内的历史改造记录，上传一张正面照体验吧。</p>';
       return;
     }
     listEl.innerHTML = history
       .map(item => {
-        const primaryName = item.result?.plans?.[0]?.name || '风格诊断报告';
-        const goalTag = item.result?.goal ? ` · ${item.result.goal}` : '';
+        const createdText = formatDateTime(item.created_at) || '最近分析';
+        const expText = item.expires_at ? ` · 有效期至 ${formatDateTime(item.expires_at)}` : '';
         return `
           <button class="history-row" data-id="${escapeHtml(item.id)}" type="button">
             <div>
-              <b>${escapeHtml(primaryName + goalTag)}</b>
-              <span>${escapeHtml(item.date || '')}</span>
+              <b>男士改造报告 #${escapeHtml(item.id.slice(0, 6))}</b>
+              <span>创建于 ${escapeHtml(createdText + expText)}</span>
             </div>
             <span class="arrow-circle">→</span>
           </button>`;
@@ -1015,20 +2193,14 @@
 
     listEl.querySelectorAll('.history-row').forEach(row => {
       row.addEventListener('click', () => {
-        const found = history.find(entry => String(entry.id) === row.dataset.id);
-        if (found) {
-          state.result = found.result;
-          state.activeHistoryId = found.id;
-          state.selectedPlanIndex = 0;
-          render();
-          dialog.close();
-          show('results');
-        }
+        const found = history.find(entry => entry.id === row.dataset.id);
+        if (found) openHistoryEntry(found);
       });
     });
   }
 
   $('#history-button').addEventListener('click', () => {
+    $('#history-error').textContent = '';
     renderHistory();
     dialog.showModal();
   });

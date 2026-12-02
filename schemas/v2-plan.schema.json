@@ -1,0 +1,494 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "v2-plan.schema.json",
+  "title": "Style AI V2 Planning Result",
+  "description": "Structured male styling diagnosis and three curated makeover plans.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "diagnosis",
+    "recommended_plan_id",
+    "recommendation_reason",
+    "plans"
+  ],
+  "properties": {
+    "diagnosis": {
+      "$ref": "#/$defs/Diagnosis"
+    },
+    "recommended_plan_id": {
+      "enum": [
+        "daily",
+        "advance",
+        "breakthrough",
+        null
+      ]
+    },
+    "recommendation_reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "plans": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/$defs/Plan"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "diagnosis": {
+            "properties": {
+              "photo_quality": {
+                "const": "unusable"
+              }
+            },
+            "required": [
+              "photo_quality"
+            ]
+          }
+        },
+        "required": [
+          "diagnosis"
+        ]
+      },
+      "then": {
+        "properties": {
+          "recommended_plan_id": {
+            "const": null
+          },
+          "recommendation_reason": {
+            "const": null
+          },
+          "plans": {
+            "maxItems": 0
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "recommended_plan_id": {
+            "$ref": "#/$defs/PlanId"
+          },
+          "recommendation_reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "plans": {
+            "minItems": 3,
+            "maxItems": 3
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "PlanId": {
+      "type": "string",
+      "enum": [
+        "daily",
+        "advance",
+        "breakthrough"
+      ]
+    },
+    "ComponentId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "ObservationId": {
+      "type": "string",
+      "enum": [
+        "obs_1",
+        "obs_2",
+        "obs_3"
+      ]
+    },
+    "Observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "observation",
+        "opportunity"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ObservationId"
+        },
+        "observation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "An observable current styling characteristic, not an invented measurement."
+        },
+        "opportunity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "A plausible styling opportunity derived from the observation."
+        }
+      }
+    },
+    "Diagnosis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "summary",
+        "photo_quality",
+        "limitations",
+        "wears_glasses",
+        "hair_length",
+        "hair_texture",
+        "hair_density",
+        "observations",
+        "strengths"
+      ],
+      "properties": {
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "photo_quality": {
+          "type": "string",
+          "enum": [
+            "usable",
+            "limited",
+            "unusable"
+          ]
+        },
+        "limitations": {
+          "type": "array",
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 140
+          }
+        },
+        "wears_glasses": {
+          "type": "string",
+          "enum": [
+            "yes",
+            "no",
+            "unknown"
+          ]
+        },
+        "hair_length": {
+          "type": "string",
+          "enum": [
+            "very_short",
+            "short",
+            "medium",
+            "long",
+            "unknown"
+          ]
+        },
+        "hair_texture": {
+          "type": "string",
+          "enum": [
+            "straight",
+            "wavy",
+            "curly",
+            "coily",
+            "unknown"
+          ]
+        },
+        "hair_density": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "unknown"
+          ],
+          "description": "Visible apparent hair density only, not a medical assessment."
+        },
+        "observations": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/Observation"
+          }
+        },
+        "strengths": {
+          "type": "array",
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "photo_quality": {
+                "const": "unusable"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "limitations": {
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "observations": {
+                "minItems": 1
+              },
+              "strengths": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "photo_quality": {
+                "const": "limited"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "limitations": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Components": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hairstyle",
+        "eyewear",
+        "outfit"
+      ],
+      "properties": {
+        "hairstyle": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "eyewear": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "outfit": {
+          "$ref": "#/$defs/ComponentId"
+        }
+      }
+    },
+    "Feasibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "note"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "ready_now",
+            "needs_growth",
+            "needs_confirmation"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        }
+      }
+    },
+    "BarberCard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "top",
+        "sides",
+        "fringe",
+        "back",
+        "styling",
+        "confirm"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "top": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "sides": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "fringe": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "back": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Desired back styling direction and on-site confirmation, not inferred hidden head geometry."
+        },
+        "styling": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "confirm": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        }
+      }
+    },
+    "ActionStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order",
+        "action",
+        "budget_band"
+      ],
+      "properties": {
+        "order": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "budget_band": {
+          "type": "string",
+          "enum": [
+            "free",
+            "low",
+            "medium",
+            "high",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "Plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "plan_id",
+        "name",
+        "design_intent",
+        "visual_intent",
+        "addresses",
+        "components",
+        "reason",
+        "keywords",
+        "feasibility",
+        "barber_card",
+        "action_steps"
+      ],
+      "properties": {
+        "plan_id": {
+          "$ref": "#/$defs/PlanId"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24,
+          "description": "A concise personalized Chinese style name."
+        },
+        "design_intent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "visual_intent": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100,
+          "pattern": "^[A-Za-z][A-Za-z ,'-]*$",
+          "description": "Short English aesthetic descriptors without additional edit instructions."
+        },
+        "addresses": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ObservationId"
+          }
+        },
+        "components": {
+          "$ref": "#/$defs/Components"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "keywords": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12
+          }
+        },
+        "feasibility": {
+          "$ref": "#/$defs/Feasibility"
+        },
+        "barber_card": {
+          "$ref": "#/$defs/BarberCard"
+        },
+        "action_steps": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/ActionStep"
+          }
+        }
+      }
+    }
+  }
+}

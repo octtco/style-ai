@@ -1,0 +1,1352 @@
+version: "1.0.0"
+catalog_id: mens_makeover_v2
+locale: zh-CN
+
+hairstyles:
+
+  # ==========================================
+  # 01 极简利落 / MINIMAL & SHARP
+  # ==========================================
+
+  - id: textured_buzz_cut
+    name: 极简纹理寸头
+    style_family: minimal_sharp
+
+    description: >
+      A close-cropped buzz cut with uniform short
+      natural hair texture, a subtly tapered perimeter,
+      and a clean compact silhouette. Retain the original
+      natural hairline, temple shape, and visible scalp
+      density.
+
+    visual_intents:
+      - minimalist
+      - decisive
+      - understated
+      - sharp
+
+    attributes:
+      length: very_short
+      forehead_exposure: full
+      volume: low
+      texture: natural
+      silhouette: compact
+      maintenance: low
+
+    requirements:
+      minimum_hair_length: very_short
+      texture_preference: any
+      density_preference: any
+      chemical_treatment: none
+      irreversible_shortening: true
+      considerations:
+        - 剪短后不能立即恢复原有长度
+        - 不以重塑发际线或增加发量改善效果
+        - 需要现场确认头型及发旋
+
+    styling_notes:
+      top: 顶部保持均匀短长度与自然纹理。
+      sides: 两侧自然收短，避免过度刻画发际边缘。
+      fringe: 保留原生发际线，不人为压低额角。
+      back: 后区根据真实头型自然收整。
+      daily: 基础清洁与简单整理即可。
+      confirm:
+        - 确认用户能够接受明显缩短发长
+        - 确认头型与原生发际线的实际表现
+
+    tip: >
+      适合追求极简、低打理成本的人。
+      第一次尝试建议保守留长，避免直接剪得过短。
+
+    palette: []
+
+  - id: modern_crew_cut
+    name: 现代利落短寸
+    style_family: minimal_sharp
+
+    description: >
+      A modern crew cut with short upright textured
+      hair on top, a gently graduated increase in
+      length toward the front, and neatly tapered
+      sides. The forehead remains exposed and the
+      overall silhouette is compact and athletic.
+
+    visual_intents:
+      - clean
+      - energetic
+      - confident
+      - practical
+
+    attributes:
+      length: short
+      forehead_exposure: full
+      volume: low
+      texture: upright
+      silhouette: compact
+      maintenance: low
+
+    requirements:
+      minimum_hair_length: short
+      texture_preference: straight_or_wavy
+      density_preference: any
+      chemical_treatment: none
+      irreversible_shortening: true
+      considerations:
+        - 顶部需要保留足够长度形成轻微层次
+        - 细软发质不应模拟过高的直立体积
+
+    styling_notes:
+      top: 顶部保留短层次，前区略长于后区。
+      sides: 两侧自然渐短，避免生硬断层。
+      fringe: 前区轻微向上整理，露出自然额头。
+      back: 后区与两侧保持连续过渡。
+      daily: 吹干后用少量哑光造型产品整理。
+      confirm:
+        - 确认顶部发长及发丝支撑能力
+
+    tip: >
+      在传统寸头的低维护优势上保留少量顶部结构，
+      不需要夸张的渐变或锐利刻线。
+
+    palette: []
+
+  # ==========================================
+  # 02 清爽自然 / CLEAN & NATURAL
+  # ==========================================
+
+  - id: textured_crop
+    name: 自然纹理短碎发
+    style_family: clean_natural
+
+    description: >
+      A natural textured crop with short layered
+      hair across the crown, softly separated
+      irregular strands, a lightweight forward fringe,
+      and neatly tapered sides. The fringe rests
+      loosely above or near the eyebrows, following
+      the original hair growth pattern.
+
+    visual_intents:
+      - fresh
+      - approachable
+      - effortless
+      - youthful
+
+    attributes:
+      length: short
+      forehead_exposure: partial
+      volume: moderate
+      texture: matte_piecey
+      silhouette: rounded_compact
+      maintenance: low
+
+    requirements:
+      minimum_hair_length: short
+      texture_preference: straight_or_wavy
+      density_preference: any
+      chemical_treatment: none
+      irreversible_shortening: false
+      considerations:
+        - 前区应具有足够发长形成自然碎刘海
+        - 发量不足时降低顶部蓬松程度
+        - 不将细软发模拟成浓密厚重发量
+
+    styling_notes:
+      top: 顶部保留自然短层次与发丝分离感。
+      sides: 两侧适度收短，保留柔和过渡。
+      fringe: 刘海轻薄不规则，避免厚重齐切。
+      back: 后区保持干净自然的短发轮廓。
+      daily: 顺着发流吹干，少量哑光发泥抓出纹理。
+      confirm:
+        - 确认前区发长
+        - 确认自然发流是否适合向前整理
+
+    tip: >
+      重点不是增加发量，而是让现有头发具有清楚层次，
+      减少顶部堆积和刘海厚重感。
+
+    palette: []
+
+  - id: french_crop
+    name: 法式短齐碎发
+    style_family: clean_natural
+
+    description: >
+      A contemporary French crop with a compact
+      textured top directed forward, a short softly
+      broken horizontal fringe, and controlled tapered
+      sides. The fringe creates a deliberate clean
+      graphic line without appearing like a heavy
+      bowl cut.
+
+    visual_intents:
+      - modern
+      - graphic
+      - neat
+      - understated
+
+    attributes:
+      length: short
+      forehead_exposure: partial
+      volume: low
+      texture: matte_piecey
+      silhouette: horizontal_compact
+      maintenance: low
+
+    requirements:
+      minimum_hair_length: short
+      texture_preference: straight_or_wavy
+      density_preference: any
+      chemical_treatment: none
+      irreversible_shortening: true
+      considerations:
+        - 前区需要能够自然向前覆盖
+        - 发旋导致刘海翘起时需要调整设计
+        - 不保证遮盖所有额角或发际线区域
+
+    styling_notes:
+      top: 顶部形成向前的短层次纹理。
+      sides: 两侧干净收短，与顶部自然衔接。
+      fringe: 保留短而轻薄的横向碎刘海。
+      back: 后区保持紧凑，不做夸张堆积。
+      daily: 向前吹整，使用少量轻质造型产品。
+      confirm:
+        - 确认前区发旋
+        - 确认用户接受横向短刘海
+
+    tip: >
+      相比普通短碎发，法式短发具有更明确的前区线条，
+      适合希望清爽但又带一点设计感的人。
+
+    palette: []
+
+  - id: natural_brush_up
+    name: 自然上扬露额短发
+    style_family: clean_natural
+
+    description: >
+      A short natural brush-up hairstyle with the
+      front strands gently lifted away from the
+      forehead, subtle directional texture, and
+      softly tapered sides. Keep the crown height
+      modest and the hair movement relaxed rather
+      than rigid or exaggerated.
+
+    visual_intents:
+      - bright
+      - active
+      - uncomplicated
+      - relaxed
+
+    attributes:
+      length: short
+      forehead_exposure: full
+      volume: moderate
+      texture: natural_directional
+      silhouette: gently_vertical
+      maintenance: low
+
+    requirements:
+      minimum_hair_length: short
+      texture_preference: straight_or_wavy
+      density_preference: any
+      chemical_treatment: none
+      irreversible_shortening: false
+      considerations:
+        - 前区需要具有基本支撑能力
+        - 真实发际线必须完整保留
+        - 细软发质降低上扬幅度
+
+    styling_notes:
+      top: 顶部保留轻微向上的自然方向。
+      sides: 两侧减少堆积，不需要高位剃短。
+      fringe: 前区自然上扬，露出眉眼与额头。
+      back: 后区跟随头型自然过渡。
+      daily: 吹风时轻抬发根，少量定型即可。
+      confirm:
+        - 确认前区发长和发根支撑能力
+
+    tip: >
+      追求自然露额与精神感，
+      而不是依赖高耸发型制造额外身高或改变头脸比例。
+
+    palette: []
+
+  # ==========================================
+  # 03 成熟轻熟 / REFINED & MATURE
+  # ==========================================
+
+  - id: textured_side_swept
+    name: 纹理三七侧分
+    style_family: refined_mature
+
+    description: >
+      A refined textured side-swept haircut with
+      a soft asymmetric part, gently lifted roots,
+      and layered strands sweeping diagonally across
+      the top. Keep the sides neatly tapered,
+      the forehead partly visible, and the finish
+      natural and touchable.
+
+    visual_intents:
+      - refined
+      - mature
+      - approachable
+      - composed
+
+    attributes:
+      length: medium
+      forehead_exposure: partial
+      volume: moderate
+      texture: directional_layered
+      silhouette: asymmetric
+      maintenance: medium
+
+    requirements:
+      minimum_hair_length: short
+      texture_preference: straight_or_wavy
+      density_preference: any
+      chemical_treatment: optional
+      irreversible_shortening: false
+      considerations:
+        - 顶部需要能够形成连续侧向发流
+        - 较短发长只能实现低幅度侧分
+        - 不硬性制造不自然的分缝
+
+    styling_notes:
+      top: 保留顶部层次，形成自然侧向发流。
+      sides: 两侧适度收短，避免过高断层。
+      fringe: 前区斜向整理，保留部分露额。
+      back: 后区保持自然干净的层次衔接。
+      daily: 按自然分线吹整，使用轻质发蜡。
+      confirm:
+        - 确认自然分线与发旋方向
+        - 确认现有顶部长度
+
+    tip: >
+      利用不对称发流形成成熟感，
+      避免过度油亮和刻意的商务背头效果。
+
+    palette: []
+
+  - id: classic_ivy_league
+    name: 经典常春藤短发
+    style_family: refined_mature
+
+    description: >
+      A classic Ivy League haircut with a neatly
+      controlled short side part, slightly longer
+      front hair brushed diagonally upward, and
+      smoothly tapered sides. Maintain a low,
+      balanced silhouette with a restrained natural
+      satin finish.
+
+    visual_intents:
+      - timeless
+      - polished
+      - intelligent
+      - restrained
+
+    attributes:
+      length: short
+      forehead_exposure: full
+      volume: moderate
+      texture: controlled_directional
+      silhouette: neat_asymmetric
+      maintenance: low
+
+    requirements:
+      minimum_hair_length: short
+      texture_preference: straight_or_wavy
+      density_preference: any
+      chemical_treatment: none
+      irreversible_shortening: false
+      considerations:
+        - 前区需要能够形成短侧分
+        - 不要求刻出硬性分界线
+        - 保留自然额角形状
+
+    styling_notes:
+      top: 顶部保持简洁短层次，前区略长。
+      sides: 两侧自然渐短，保持整体比例。
+      fringe: 斜向上梳理，露出自然额头。
+      back: 后区保持整洁自然的短发结构。
+      daily: 根据自然分线吹整，少量定型。
+      confirm:
+        - 确认顶部长度与侧分方向
+
+    tip: >
+      比普通短发更有秩序感，
+      比正式商务发型更加自然，适合日常与轻正式场合。
+
+    palette: []
+
+  - id: relaxed_slick_back
+    name: 松弛半背头
+    style_family: refined_mature
+
+    description: >
+      A relaxed brushed-back hairstyle with
+      medium-length top layers swept naturally away
+      from the forehead, soft directional separation,
+      controlled side volume, and a subtle satin
+      finish. Preserve natural root movement rather
+      than a tightly flattened wet-look surface.
+
+    visual_intents:
+      - sophisticated
+      - confident
+      - calm
+      - cinematic
+
+    attributes:
+      length: medium
+      forehead_exposure: full
+      volume: moderate
+      texture: brushed_back
+      silhouette: flowing_backward
+      maintenance: medium
+
+    requirements:
+      minimum_hair_length: medium
+      texture_preference: straight_or_wavy
+      density_preference: any
+      chemical_treatment: optional
+      irreversible_shortening: false
+      considerations:
+        - 顶部需要足够长度向后梳理
+        - 原图较短时标记需要留长
+        - 不通过填补额角或增加发量制造背头效果
+
+    styling_notes:
+      top: 保留可向后梳理的层次长度。
+      sides: 两侧控制体积，避免高位突兀断层。
+      fringe: 前区自然向后，保留轻微发根体积。
+      back: 后区按实际发长与头型衔接。
+      daily: 向后吹整，使用轻质自然光泽造型产品。
+      confirm:
+        - 确认顶部及前区真实发长
+        - 确认发流是否适合向后整理
+
+    tip: >
+      重点是有方向但不僵硬的发流，
+      不追求贴头皮的油亮质感。
+
+    palette: []
+
+  # ==========================================
+  # 04 柔和精致 / SOFT & REFINED
+  # ==========================================
+
+  - id: soft_curtain_part
+    name: 柔和八字中分
+    style_family: soft_refined
+
+    description: >
+      A soft curtain-part hairstyle with
+      medium-length face-framing layers, a natural
+      near-center part, gentle outward bends around
+      the forehead, and softly controlled side
+      volume. Maintain airy strand separation and
+      a relaxed natural fall.
+
+    visual_intents:
+      - gentle
+      - refined
+      - elegant
+      - youthful
+
+    attributes:
+      length: medium
+      forehead_exposure: partial
+      volume: moderate
+      texture: soft_curved
+      silhouette: face_framing
+      maintenance: medium
+
+    requirements:
+      minimum_hair_length: medium
+      texture_preference: straight_or_wavy
+      density_preference: any
+      chemical_treatment: optional
+      irreversible_shortening: false
+      considerations:
+        - 前区需要足够长度形成自然向外弯曲
+        - 不强制使用完全对称的正中分
+        - 直发可能需要吹整或轻微纹理处理
+
+    styling_notes:
+      top: 顶部保留柔和层次和适度发根体积。
+      sides: 两侧顺着自然轮廓控制厚度。
+      fringe: 前区形成轻柔向外的八字弧线。
+      back: 后区按照真实发长自然衔接。
+      daily: 顺分线吹整，用手整理自然外翻弧度。
+      confirm:
+        - 确认刘海长度
+        - 确认是否需要额外纹理处理
+
+    tip: >
+      通过柔和的前区弧线形成精致感，
+      不依赖厚重刘海或不现实的蓬松发量。
+
+    palette: []
+
+  - id: airy_layered_fringe
+    name: 空气感轻层次刘海
+    style_family: soft_refined
+
+    description: >
+      A softly layered medium-short hairstyle
+      with a lightweight uneven fringe, fine
+      separated strands, subtle crown movement,
+      and naturally rounded side contours.
+      Keep the fringe airy and partially transparent,
+      with visible natural gaps between strands.
+
+    visual_intents:
+      - soft
+      - fresh
+      - delicate
+      - approachable
+
+    attributes:
+      length: medium
+      forehead_exposure: mostly_covered
+      volume: moderate
+      texture: airy_layered
+      silhouette: soft_rounded
+      maintenance: medium
+
+    requirements:
+      minimum_hair_length: medium
+      texture_preference: straight_or_wavy
+      density_preference: any
+      chemical_treatment: optional
+      irreversible_shortening: false
+      considerations:
+        - 前区需要足够长度形成轻薄刘海
+        - 低发量情况下不能通过生成虚构厚刘海
+        - 避免将刘海剪成厚重齐切形状
+
+    styling_notes:
+      top: 保留轻层次，减少沉重块面感。
+      sides: 保留自然弧度，清理多余堆积。
+      fringe: 刘海轻薄且留有自然发丝间隙。
+      back: 后区采用柔和自然的层次连接。
+      daily: 轻抬发根吹干，避免厚重油性产品。
+      confirm:
+        - 确认前区发量和发长
+        - 确认细软发质能否维持所需结构
+
+    tip: >
+      适合追求柔和精致感而不想完全露额的造型方向。
+      空气感来自发丝分离，不是凭空增加发量。
+
+    palette: []
+
+  # ==========================================
+  # 05 个性先锋 / DISTINCTIVE & EDGY
+  # ==========================================
+
+  - id: textured_quiff
+    name: 立体纹理前翘
+    style_family: distinctive_edgy
+
+    description: >
+      A contemporary textured quiff with
+      pronounced but believable upward and backward
+      movement at the front, layered directional
+      strands, and closely controlled tapered sides.
+      Concentrate the visual structure at the front
+      while retaining natural crown density and
+      original hairline shape.
+
+    visual_intents:
+      - distinctive
+      - bold
+      - expressive
+      - structured
+
+    attributes:
+      length: medium
+      forehead_exposure: full
+      volume: high
+      texture: sculpted_directional
+      silhouette: front_lifted
+      maintenance: high
+
+    requirements:
+      minimum_hair_length: medium
+      texture_preference: straight_or_wavy
+      density_preference: medium_or_high
+      chemical_treatment: optional
+      irreversible_shortening: false
+      considerations:
+        - 前区需要足够长度及支撑能力
+        - 细软发质不能直接模拟浓密高耸效果
+        - 需要明确说明日常造型成本
+
+    styling_notes:
+      top: 前区保留较长层次，形成集中向上结构。
+      sides: 两侧控制体积，突出顶部方向。
+      fringe: 前区向上及向后整理，保留纹理。
+      back: 后区体积自然递减。
+      daily: 使用吹风及适合发质的定型产品。
+      confirm:
+        - 确认发根支撑能力
+        - 确认用户愿意承担较高打理成本
+
+    tip: >
+      适合希望获得明显造型反差的用户。
+      对发长、发质和日常打理都有较高要求。
+
+    palette: []
+
+  - id: modern_wolf_cut
+    name: 现代层次狼尾
+    style_family: distinctive_edgy
+
+    description: >
+      A contemporary medium-length wolf haircut
+      with textured crown layers, softly separated
+      face-framing strands, and a slightly extended
+      natural nape silhouette. Keep the side lengths
+      connected and the layers expressive without
+      exaggerated spikes or an extreme mullet shape.
+
+    visual_intents:
+      - expressive
+      - rebellious
+      - fashionable
+      - individualistic
+
+    attributes:
+      length: long
+      forehead_exposure: partial
+      volume: moderate
+      texture: choppy_layered
+      silhouette: elongated_layered
+      maintenance: medium
+
+    requirements:
+      minimum_hair_length: long
+      texture_preference: straight_or_wavy
+      density_preference: medium_or_high
+      chemical_treatment: optional
+      irreversible_shortening: false
+      considerations:
+        - 后区需要足够长度
+        - 单张正面照无法确认真实后区发长
+        - 不足时只能作为留长后的未来参考
+
+    styling_notes:
+      top: 顶部形成有方向的轻碎层次。
+      sides: 两侧保留连接感，避免完全剃空。
+      fringe: 根据自然发流保留不规则前区层次。
+      back: 保留适度后区长度，具体由理发师现场确认。
+      daily: 顺自然发流吹整，少量产品强化层次。
+      confirm:
+        - 确认实际后区发长
+        - 确认侧后区轮廓及留长计划
+
+    tip: >
+      通过延长轮廓与层次结构获得明显辨识度。
+      当前发长不足时，不应当作可以当天剪出的效果。
+
+    palette: []
+
+  # ==========================================
+  # 06 松弛艺术 / RELAXED & ARTISTIC
+  # ==========================================
+
+  - id: relaxed_medium_layers
+    name: 松弛自然中长层次
+    style_family: relaxed_artistic
+
+    description: >
+      A relaxed medium-length layered hairstyle
+      with a loosely defined off-center part,
+      flowing natural strands around the temples,
+      soft face-framing lengths, and understated
+      movement. The silhouette remains controlled,
+      airy, and naturally lived-in.
+
+    visual_intents:
+      - artistic
+      - effortless
+      - calm
+      - understated
+
+    attributes:
+      length: long
+      forehead_exposure: partial
+      volume: moderate
+      texture: flowing_layered
+      silhouette: relaxed_extended
+      maintenance: medium
+
+    requirements:
+      minimum_hair_length: medium
+      texture_preference: straight_or_wavy
+      density_preference: any
+      chemical_treatment: optional
+      irreversible_shortening: false
+      considerations:
+        - 需要足够的顶部与两侧长度
+        - 当前长度不足时需要继续留长
+        - 不模拟超出真实基础的厚重发量
+
+    styling_notes:
+      top: 保留自然发流与柔和层次。
+      sides: 两侧形成轻柔垂落的连接轮廓。
+      fringe: 前区自然偏分，保留适度露额。
+      back: 后区根据真实长度进行层次衔接。
+      daily: 自然吹干或低强度吹整，减少过度定型。
+      confirm:
+        - 确认两侧及后区真实发长
+        - 确认留长期间的修剪计划
+
+    tip: >
+      适合追求文艺、自然和非正式质感的方向。
+      松弛感不等于凌乱，仍需保持发型轮廓清楚。
+
+    palette: []
+
+  - id: soft_wavy_layers
+    name: 自然微卷层次发
+    style_family: relaxed_artistic
+
+    description: >
+      A medium-length softly wavy hairstyle
+      with loose irregular bends, naturally
+      separated textured layers, and relaxed
+      movement around the forehead and temples.
+      Maintain believable hair density and soft,
+      controlled volume rather than uniform
+      tightly formed artificial curls.
+
+    visual_intents:
+      - artistic
+      - relaxed
+      - romantic
+      - textured
+
+    attributes:
+      length: medium
+      forehead_exposure: partial
+      volume: moderate
+      texture: loose_waves
+      silhouette: softly_expanded
+      maintenance: medium
+
+    requirements:
+      minimum_hair_length: medium
+      texture_preference: wavy
+      density_preference: any
+      chemical_treatment: conditional
+      irreversible_shortening: false
+      considerations:
+        - 原生微卷可优先通过层次修剪实现
+        - 直发需要确认吹整或烫发可行性
+        - 不保证任何发质都能维持相同卷度
+
+    styling_notes:
+      top: 保留适合自然弯曲的长度与层次。
+      sides: 控制两侧过度膨胀，保留柔和轮廓。
+      fringe: 前区保留松散自然的弯曲方向。
+      back: 后区按实际发质与长度处理。
+      daily: 轻柔吹干，用适合发质的产品整理。
+      confirm:
+        - 确认自然卷度与发质
+        - 确认是否需要烫发及其维护成本
+
+    tip: >
+      自然不规则的微卷是主要审美特征。
+      如果需要烫发，必须把它列入现实改造成本。
+
+    palette: []
+
+  - id: natural_curly_taper
+    name: 原生卷发层次渐短
+    style_family: relaxed_artistic
+
+    description: >
+      A naturally curly tapered hairstyle
+      that preserves the person's original curl
+      pattern, with controlled curl definition
+      across the crown, gently shortened sides,
+      and a balanced rounded silhouette. Retain
+      realistic curl shrinkage, hairline shape,
+      and natural density.
+
+    visual_intents:
+      - expressive
+      - natural
+      - relaxed
+      - confident
+
+    attributes:
+      length: short
+      forehead_exposure: partial
+      volume: moderate
+      texture: natural_curls
+      silhouette: rounded_textured
+      maintenance: medium
+
+    requirements:
+      minimum_hair_length: short
+      texture_preference: curly_or_coily
+      density_preference: any
+      chemical_treatment: none
+      irreversible_shortening: false
+      considerations:
+        - 主要用于原生卷发或紧密卷曲发质
+        - 不应将直发用户直接模拟为原生卷发
+        - 需要考虑卷发干燥后的自然收缩
+
+    styling_notes:
+      top: 保留原有卷曲结构，调整整体层次。
+      sides: 两侧自然渐短，减少过度外扩。
+      fringe: 保留自然卷曲前区，不强行拉直。
+      back: 后区按卷发收缩程度自然衔接。
+      daily: 使用适合卷发的保湿及定型方式。
+      confirm:
+        - 确认原生卷度与干湿状态长度差异
+        - 确认理发师具备相应卷发处理经验
+
+    tip: >
+      优化用户本来拥有的卷发特点，
+      而不是把所有发质强行转换成同一种直发模板。
+
+    palette: []
+
+# ============================================
+# EYEWEAR / 眼镜组件
+# ============================================
+
+eyewear:
+
+  - id: none
+    name: 无镜框造型
+    style_family: minimal
+
+    description: >
+      A naturally unobstructed face without glasses,
+      preserving the original eyes, eyebrows,
+      nose bridge, and surrounding facial features.
+
+    visual_intents:
+      - clean
+      - open
+      - natural
+
+    attributes:
+      action_target: bare
+      frame_shape: none
+      frame_material: none
+      visual_weight: none
+
+    requirements:
+      considerations:
+        - 摘镜仅代表视觉造型展示
+        - 不替代现实中的视力矫正需求
+
+    styling_notes:
+      fit: 如有视力矫正需求，应另外考虑适合的方案。
+
+    tip: >
+      去掉镜框的视觉遮挡，观察原本的眉眼表现。
+      现实使用时仍应保留必要的视力矫正。
+
+    palette: []
+
+  - id: keep_original
+    name: 保留原镜框
+    style_family: original
+
+    description: >
+      The original eyewear exactly as shown in
+      the reference portrait, preserving its shape,
+      thickness, material, color, position, and
+      natural fit on the face.
+
+    visual_intents:
+      - familiar
+      - practical
+      - understated
+
+    attributes:
+      action_target: preserve
+      frame_shape: original
+      frame_material: original
+      visual_weight: original
+
+    requirements:
+      considerations:
+        - 原图明确不戴眼镜时不得选择此组件
+        - 原图状态未知时保留原始配饰表现
+
+    styling_notes:
+      fit: 不要求重新配镜，保留现有镜框。
+
+    tip: >
+      当现有镜框已经协调，优先通过发型和上衣改善整体形象，
+      避免没有必要的换镜成本。
+
+    palette: []
+
+  - id: thin_titanium
+    name: 枪灰轻量钛框
+    style_family: refined_minimal
+
+    description: >
+      Thin gunmetal titanium eyeglasses with
+      softly squared rectangular lenses,
+      a narrow understated bridge, slender temples,
+      and clear optical lenses. Lightweight,
+      precise, and naturally fitted.
+
+    visual_intents:
+      - refined
+      - intellectual
+      - minimalist
+      - mature
+
+    attributes:
+      action_target: frame
+      frame_shape: soft_rectangle
+      frame_material: titanium
+      visual_weight: low
+
+    requirements:
+      considerations:
+        - 需根据度数和镜片厚度确认适配性
+        - 实际尺寸需结合瞳距与鼻梁试戴
+
+    styling_notes:
+      fit: 优先试戴轻量细边方圆框，确认佩戴稳定性。
+
+    tip: >
+      细金属边框减少配饰本身的视觉重量，
+      在保持眼镜功能的同时形成克制、精致的造型方向。
+
+    palette:
+      - name: 枪灰
+        hex: "#55595C"
+
+  - id: translucent_gray_acetate
+    name: 透灰圆方板材框
+    style_family: soft_contemporary
+
+    description: >
+      Translucent smoke-gray acetate eyeglasses
+      with softly rounded square lenses,
+      medium-thin polished rims, a gently curved
+      bridge, and clear optical lenses. The frame
+      has a subtle transparent depth and a light,
+      contemporary appearance.
+
+    visual_intents:
+      - soft
+      - modern
+      - approachable
+      - relaxed
+
+    attributes:
+      action_target: frame
+      frame_shape: rounded_square
+      frame_material: acetate
+      visual_weight: medium
+
+    requirements:
+      considerations:
+        - 实际镜框宽度与鼻托结构需要试戴
+        - 透明板材仍可能具有明显实体厚度
+
+    styling_notes:
+      fit: 选择不过宽的透灰板材框，确认鼻梁支撑。
+
+    tip: >
+      相比厚重纯黑镜框，透灰材质带来更柔和的视觉过渡，
+      同时保留足够的配饰辨识度。
+
+    palette:
+      - name: 透烟灰
+        hex: "#A3A6A5"
+
+  - id: structured_dark_acetate
+    name: 深色窄矩形板材框
+    style_family: distinctive_structured
+
+    description: >
+      Dark charcoal acetate eyeglasses with
+      moderately narrow rectangular lenses,
+      a defined straight upper rim, controlled
+      medium-thickness edges, and clear optical
+      lenses. The frames create a deliberate
+      architectural accent with a restrained
+      contemporary fashion character.
+
+    visual_intents:
+      - distinctive
+      - structured
+      - confident
+      - contemporary
+
+    attributes:
+      action_target: frame
+      frame_shape: narrow_rectangle
+      frame_material: acetate
+      visual_weight: high
+
+    requirements:
+      considerations:
+        - 较窄镜片可能不适合所有度数及用眼需求
+        - 需确认镜框宽度不会造成太阳穴压迫
+
+    styling_notes:
+      fit: 试戴轮廓清楚但不过度宽大的深色矩形框。
+
+    tip: >
+      镜框本身成为整体造型的一部分，
+      适用于需要明确线条感和配饰存在感的设计方向。
+
+    palette:
+      - name: 深炭黑
+        hex: "#292B2D"
+
+# ============================================
+# OUTFITS / 近脸穿搭组件
+# ============================================
+
+outfits:
+
+  - id: clean_white_crew_neck
+    name: 重磅暖白圆领
+    style_family: clean_minimal
+
+    description: >
+      A clean warm-white heavyweight cotton
+      crew-neck T-shirt with a neatly finished
+      round neckline, smooth natural fabric,
+      and properly fitted shoulders. A simple
+      refined everyday garment with a matte finish.
+
+    visual_intents:
+      - fresh
+      - simple
+      - clean
+      - effortless
+
+    attributes:
+      neckline: crew_neck
+      garment: t_shirt
+      structure: soft
+      formality: casual
+      layering: single
+
+    requirements:
+      considerations:
+        - 重点是领口平整与肩线合适
+        - 不通过改变肩宽制造穿搭效果
+
+    styling_notes:
+      fit: 选择领口不松垮、肩线合适的纯色棉质上衣。
+
+    tip: >
+      最容易执行的基础升级之一。
+      简洁暖白可以减少近脸区域的视觉干扰。
+
+    palette:
+      - name: 暖白
+        hex: "#F2F0E9"
+
+  - id: charcoal_crew_neck
+    name: 炭灰质感圆领
+    style_family: dark_minimal
+
+    description: >
+      A charcoal-gray premium cotton crew-neck
+      top with a clean compact neckline,
+      subtle natural fabric texture, and
+      understated tailored fit. Keep the shoulders
+      realistic and the overall surface matte.
+
+    visual_intents:
+      - minimal
+      - calm
+      - understated
+      - contemporary
+
+    attributes:
+      neckline: crew_neck
+      garment: t_shirt
+      structure: soft
+      formality: casual
+      layering: single
+
+    requirements:
+      considerations:
+        - 深灰应保留真实面料纹理
+        - 不通过压暗皮肤提高服装对比度
+
+    styling_notes:
+      fit: 选择低饱和深灰与自然合体的肩线。
+
+    tip: >
+      比纯黑更加柔和，能够形成简洁克制的近脸配色，
+      并保留一定层次感。
+
+    palette:
+      - name: 炭灰
+        hex: "#383A3C"
+
+  - id: navy_knit_polo
+    name: 藏青针织 Polo
+    style_family: refined_mature
+
+    description: >
+      A deep navy fine-gauge knitted polo shirt
+      with a soft structured collar, a short open
+      placket, subtle knit texture, and a natural
+      tailored shoulder fit. Refined casual
+      clothing with understated elegance.
+
+    visual_intents:
+      - mature
+      - polished
+      - refined
+      - approachable
+
+    attributes:
+      neckline: polo_collar
+      garment: knit_polo
+      structure: semi_structured
+      formality: smart_casual
+      layering: single
+
+    requirements:
+      considerations:
+        - 领口应自然展开
+        - 不生成夸张收腰或紧绷胸部轮廓
+
+    styling_notes:
+      fit: 选择领型稳定、针织面料细腻的款式。
+
+    tip: >
+      在不使用正式西装的情况下增加成熟感，
+      适合日常轻正式造型。
+
+    palette:
+      - name: 深藏青
+        hex: "#283749"
+
+  - id: muted_blue_oxford
+    name: 雾蓝牛津纺衬衫
+    style_family: clean_refined
+
+    description: >
+      A muted dusty-blue Oxford cotton shirt
+      with a relaxed open collar, finely visible
+      woven texture, and neatly structured
+      natural shoulders. The top button is open,
+      creating an easy smart-casual appearance.
+
+    visual_intents:
+      - composed
+      - fresh
+      - approachable
+      - refined
+
+    attributes:
+      neckline: open_shirt_collar
+      garment: oxford_shirt
+      structure: semi_structured
+      formality: smart_casual
+      layering: single
+
+    requirements:
+      considerations:
+        - 保留自然领口开放程度
+        - 不凭单张照片断言用户属于特定肤色季型
+
+    styling_notes:
+      fit: 优先选择低饱和蓝色与不过紧的衬衫领。
+
+    tip: >
+      为基础形象增加清晰领型和轻正式感，
+      又不会像标准商务正装一样拘谨。
+
+    palette:
+      - name: 雾蓝
+        hex: "#8197AA"
+
+  - id: ivory_soft_knit
+    name: 奶白柔软针织
+    style_family: soft_refined
+
+    description: >
+      An ivory fine-knit crew-neck sweater with
+      a softly ribbed neckline, subtle woven
+      texture, natural drape, and relaxed but
+      properly fitted shoulders. The garment
+      has a gentle understated tactile quality.
+
+    visual_intents:
+      - gentle
+      - elegant
+      - relaxed
+      - warm
+
+    attributes:
+      neckline: crew_neck
+      garment: sweater
+      structure: soft
+      formality: casual
+      layering: single
+
+    requirements:
+      considerations:
+        - 需要考虑季节与实际穿着环境
+        - 不使用过度宽松廓形掩盖身体比例
+
+    styling_notes:
+      fit: 选择细针织、适度宽松且领口稳定的款式。
+
+    tip: >
+      柔软面料和低饱和浅色共同形成亲和、细腻的气质，
+      不需要依赖复杂配饰。
+
+    palette:
+      - name: 奶白
+        hex: "#E8DFCC"
+
+  - id: olive_overshirt
+    name: 灰橄榄绿叠穿
+    style_family: relaxed_artistic
+
+    description: >
+      A muted olive-gray cotton overshirt
+      worn open over a warm-white crew-neck
+      T-shirt. The overshirt has a relaxed
+      structured collar, subtle natural fabric
+      texture, and an easy straight shoulder
+      silhouette with clean understated layering.
+
+    visual_intents:
+      - relaxed
+      - artistic
+      - grounded
+      - natural
+
+    attributes:
+      neckline: layered_open_collar
+      garment: overshirt
+      structure: semi_structured
+      formality: casual
+      layering: double
+
+    requirements:
+      considerations:
+        - 上衣保持实际肩宽
+        - 两层衣物应呈现合理穿着关系
+        - 根据季节调整实际面料厚度
+
+    styling_notes:
+      fit: 外层采用低饱和灰橄榄绿，内层保持简洁暖白。
+
+    tip: >
+      通过低饱和色彩与轻叠穿形成松弛感，
+      适合不希望形象过于正式的设计方向。
+
+    palette:
+      - name: 灰橄榄绿
+        hex: "#737B62"
+      - name: 暖白内搭
+        hex: "#F2F0E9"
+
+  - id: charcoal_structured_jacket
+    name: 炭灰挺括短夹克
+    style_family: distinctive_structured
+
+    description: >
+      A clean charcoal structured jacket
+      with a minimal collar, precise seam lines,
+      and a matte fabric finish, worn over a
+      dark neutral crew-neck top. Keep the
+      shoulder construction naturally fitted
+      rather than oversized or artificially broad.
+
+    visual_intents:
+      - structured
+      - contemporary
+      - distinctive
+      - confident
+
+    attributes:
+      neckline: layered_jacket_collar
+      garment: jacket
+      structure: structured
+      formality: smart_casual
+      layering: double
+
+    requirements:
+      considerations:
+        - 不夸张肩部垫层或改变肩宽
+        - 仅展示照片可见的上半身穿搭
+
+    styling_notes:
+      fit: 选择线条利落、领型简洁且真实合肩的外套。
+
+    tip: >
+      用清晰的服装结构强化整体造型方向，
+      比单纯更换衣服颜色具有更明显的视觉差异。
+
+    palette:
+      - name: 深炭灰
+        hex: "#35383C"
+      - name: 柔黑内搭
+        hex: "#252628"
+
+  - id: midnight_navy_blazer
+    name: 深蓝轻正式单西
+    style_family: refined_classic
+
+    description: >
+      A midnight-navy unstructured casual blazer
+      with understated notch lapels, refined matte
+      woven fabric, and natural fitted shoulders,
+      worn over a soft ivory crew-neck top.
+      The outfit feels contemporary, elegant,
+      and relaxed rather than rigidly corporate.
+
+    visual_intents:
+      - sophisticated
+      - mature
+      - elegant
+      - timeless
+
+    attributes:
+      neckline: notch_lapel
+      garment: casual_blazer
+      structure: structured
+      formality: smart_casual
+      layering: double
+
+    requirements:
+      considerations:
+        - 不通过垫肩或身体塑形改善效果
+        - 不把半身照片扩展为虚构全身搭配
+
+    styling_notes:
+      fit: 选择自然合肩的轻结构单西，搭配简洁浅色内搭。
+
+    tip: >
+      通过深蓝与浅色内搭形成清楚的服装层次，
+      在成熟感和日常亲和力之间保持平衡。
+
+    palette:
+      - name: 午夜蓝
+        hex: "#222E40"
+      - name: 柔象牙白
+        hex: "#ECE5D8"
