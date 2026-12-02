@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "style-plan.schema.json",
+  "title": "StylePlan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["style_id", "name", "position", "score", "components", "keywords", "reason", "image_url"],
+  "properties": {
+    "style_id": {"type": "string"},
+    "name": {"type": "string"},
+    "position": {"type": "string", "enum": ["most_suitable", "more_mature", "softer_relaxed", "exploration"]},
+    "score": {"type": "number", "minimum": 0, "maximum": 1},
+    "components": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hairstyle", "hair_color", "eyewear", "outfit"],
+      "properties": {
+        "hairstyle": {"type": "string"},
+        "hair_color": {"type": "string"},
+        "eyewear": {"type": "string"},
+        "outfit": {"type": "string"}
+      }
+    },
+    "keywords": {"type": "array", "minItems": 2, "items": {"type": "string"}},
+    "reason": {"type": "string"},
+    "image_url": {"type": ["string", "null"]},
+    "image_note": {"type": ["string", "null"]}
+  }
+}

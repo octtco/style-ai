@@ -1,0 +1,347 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B00000010000000000000001 /* StyleAIApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000001 /* StyleAIApp.swift */; };
+		B00000010000000000000002 /* StyleTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000002 /* StyleTheme.swift */; };
+		B00000010000000000000003 /* StyleModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000003 /* StyleModels.swift */; };
+		B00000010000000000000004 /* StyleCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000004 /* StyleCatalog.swift */; };
+		B00000010000000000000005 /* StyleAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000005 /* StyleAPIClient.swift */; };
+		B00000010000000000000006 /* HistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000006 /* HistoryStore.swift */; };
+		B00000010000000000000007 /* StyleAppViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000007 /* StyleAppViewModel.swift */; };
+		B00000010000000000000008 /* CameraPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000008 /* CameraPicker.swift */; };
+		B00000010000000000000009 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000009 /* RootView.swift */; };
+		B00000010000000000000010 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000010 /* HomeView.swift */; };
+		B00000010000000000000011 /* AnalyzingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000011 /* AnalyzingView.swift */; };
+		B00000010000000000000012 /* ResultsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000012 /* ResultsView.swift */; };
+		B00000010000000000000013 /* HistorySheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000013 /* HistorySheetView.swift */; };
+		B00000010000000000000014 /* SettingsSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000014 /* SettingsSheetView.swift */; };
+		B00000010000000000000015 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000015 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A00000010000000000000001 /* StyleAI.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = StyleAI.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F00000010000000000000001 /* StyleAIApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StyleAIApp.swift; sourceTree = "<group>"; };
+		F00000010000000000000002 /* StyleTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StyleTheme.swift; sourceTree = "<group>"; };
+		F00000010000000000000003 /* StyleModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StyleModels.swift; sourceTree = "<group>"; };
+		F00000010000000000000004 /* StyleCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StyleCatalog.swift; sourceTree = "<group>"; };
+		F00000010000000000000005 /* StyleAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StyleAPIClient.swift; sourceTree = "<group>"; };
+		F00000010000000000000006 /* HistoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryStore.swift; sourceTree = "<group>"; };
+		F00000010000000000000007 /* StyleAppViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StyleAppViewModel.swift; sourceTree = "<group>"; };
+		F00000010000000000000008 /* CameraPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPicker.swift; sourceTree = "<group>"; };
+		F00000010000000000000009 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		F00000010000000000000010 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		F00000010000000000000011 /* AnalyzingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyzingView.swift; sourceTree = "<group>"; };
+		F00000010000000000000012 /* ResultsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultsView.swift; sourceTree = "<group>"; };
+		F00000010000000000000013 /* HistorySheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistorySheetView.swift; sourceTree = "<group>"; };
+		F00000010000000000000014 /* SettingsSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSheetView.swift; sourceTree = "<group>"; };
+		F00000010000000000000015 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F00000010000000000000016 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		D00000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		G00000010000000000000000 = {
+			isa = PBXGroup;
+			children = (
+				G00000010000000000000001 /* StyleAI */,
+				G00000010000000000000002 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		G00000010000000000000001 /* StyleAI */ = {
+			isa = PBXGroup;
+			children = (
+				F00000010000000000000001 /* StyleAIApp.swift */,
+				G00000010000000000000003 /* Theme */,
+				G00000010000000000000004 /* Models */,
+				G00000010000000000000005 /* Services */,
+				G00000010000000000000006 /* ViewModels */,
+				G00000010000000000000007 /* Views */,
+				F00000010000000000000015 /* Assets.xcassets */,
+				F00000010000000000000016 /* Info.plist */,
+			);
+			path = StyleAI;
+			sourceTree = "<group>";
+		};
+		G00000010000000000000002 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A00000010000000000000001 /* StyleAI.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		G00000010000000000000003 /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				F00000010000000000000002 /* StyleTheme.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
+		G00000010000000000000004 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				F00000010000000000000003 /* StyleModels.swift */,
+				F00000010000000000000004 /* StyleCatalog.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		G00000010000000000000005 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				F00000010000000000000005 /* StyleAPIClient.swift */,
+				F00000010000000000000006 /* HistoryStore.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		G00000010000000000000006 /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				F00000010000000000000007 /* StyleAppViewModel.swift */,
+			);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		G00000010000000000000007 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				F00000010000000000000008 /* CameraPicker.swift */,
+				F00000010000000000000009 /* RootView.swift */,
+				F00000010000000000000010 /* HomeView.swift */,
+				F00000010000000000000011 /* AnalyzingView.swift */,
+				F00000010000000000000012 /* ResultsView.swift */,
+				F00000010000000000000013 /* HistorySheetView.swift */,
+				F00000010000000000000014 /* SettingsSheetView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		T00000010000000000000001 /* StyleAI */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C00000010000000000000002 /* Build configuration list for PBXNativeTarget "StyleAI" */;
+			buildPhases = (
+				S00000010000000000000001 /* Sources */,
+				D00000010000000000000001 /* Frameworks */,
+				R00000010000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = StyleAI;
+			productName = StyleAI;
+			productReference = A00000010000000000000001 /* StyleAI.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		P00000010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					T00000010000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = C00000010000000000000001 /* Build configuration list for PBXProject "StyleAI" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = "zh-Hans";
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				"zh-Hans",
+				Base,
+			);
+			mainGroup = G00000010000000000000000;
+			productRefGroup = G00000010000000000000002 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				T00000010000000000000001 /* StyleAI */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		R00000010000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00000010000000000000015 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		S00000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00000010000000000000001 /* StyleAIApp.swift in Sources */,
+				B00000010000000000000002 /* StyleTheme.swift in Sources */,
+				B00000010000000000000003 /* StyleModels.swift in Sources */,
+				B00000010000000000000004 /* StyleCatalog.swift in Sources */,
+				B00000010000000000000005 /* StyleAPIClient.swift in Sources */,
+				B00000010000000000000006 /* HistoryStore.swift in Sources */,
+				B00000010000000000000007 /* StyleAppViewModel.swift in Sources */,
+				B00000010000000000000008 /* CameraPicker.swift in Sources */,
+				B00000010000000000000009 /* RootView.swift in Sources */,
+				B00000010000000000000010 /* HomeView.swift in Sources */,
+				B00000010000000000000011 /* AnalyzingView.swift in Sources */,
+				B00000010000000000000012 /* ResultsView.swift in Sources */,
+				B00000010000000000000013 /* HistorySheetView.swift in Sources */,
+				B00000010000000000000014 /* SettingsSheetView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		E00000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		E00000010000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		E00000010000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				DEVELOPMENT_TEAM = 3RWQ8W6R6M;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = StyleAI/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.styleai.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E00000010000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				DEVELOPMENT_TEAM = 3RWQ8W6R6M;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = StyleAI/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.styleai.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		C00000010000000000000001 /* Build configuration list for PBXProject "StyleAI" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E00000010000000000000001 /* Debug */,
+				E00000010000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C00000010000000000000002 /* Build configuration list for PBXNativeTarget "StyleAI" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E00000010000000000000003 /* Debug */,
+				E00000010000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = P00000010000000000000001 /* Project object */;
+}

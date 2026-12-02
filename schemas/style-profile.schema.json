@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "style-profile.schema.json",
+  "title": "StyleProfile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["face", "features", "hair", "photo_quality", "limitations"],
+  "properties": {
+    "face": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["shape", "jaw_presence", "cheekbone_presence"],
+      "properties": {
+        "shape": {"type": "string", "enum": ["oval", "round", "square", "oblong", "heart", "square_oval", "unknown"]},
+        "jaw_presence": {"type": "string", "enum": ["soft", "medium", "strong", "unknown"]},
+        "cheekbone_presence": {"type": "string", "enum": ["soft", "medium", "strong", "unknown"]}
+      }
+    },
+    "features": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["visual_weight", "contrast", "softness", "brow_presence", "eye_presence"],
+      "properties": {
+        "visual_weight": {"type": "string", "enum": ["low", "medium", "medium_high", "high", "unknown"]},
+        "contrast": {"type": "string", "enum": ["low", "medium", "high", "unknown"]},
+        "softness": {"type": "string", "enum": ["low", "medium", "high", "unknown"]},
+        "brow_presence": {"type": "string", "enum": ["subtle", "medium", "strong", "unknown"]},
+        "eye_presence": {"type": "string", "enum": ["subtle", "medium", "strong", "unknown"]}
+      }
+    },
+    "hair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["density", "texture", "length", "current_style"],
+      "properties": {
+        "density": {"type": "string", "enum": ["low", "medium", "high", "unknown"]},
+        "texture": {"type": "string", "enum": ["straight", "straight_slight_wave", "wavy", "curly", "unknown"]},
+        "length": {"type": "string", "enum": ["short", "medium", "long", "unknown"]},
+        "current_style": {"type": "string"}
+      }
+    },
+    "photo_quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lighting", "angle", "confidence"],
+      "properties": {
+        "lighting": {"type": "string"},
+        "angle": {"type": "string", "enum": ["front", "slight_turn", "side", "unknown"]},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  }
+}

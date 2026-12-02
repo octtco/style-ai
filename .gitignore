@@ -1,0 +1,29 @@
+# Python & Virtualenv
+__pycache__/
+*.py[cod]
+*$py.class
+backend/.venv/
+.venv/
+.pytest_cache/
+
+# Secrets & Environment
+backend/.env
+.env
+
+# Runtime User Data
+backend/data/uploads/*
+backend/data/results/*
+!backend/data/uploads/.gitkeep
+!backend/data/results/.gitkeep
+
+# macOS & Xcode user state
+.DS_Store
+**/xcuserdata/
+*.xcuserstate
+
+# Sanitized handoff archives
+style-ai-sanitized.zip
+
+# Unrelated scratch / Colab notebooks in workspace
+colab_comfyui_*.ipynb
+ChatGPT Image *.png

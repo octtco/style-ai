@@ -1,0 +1,16 @@
+{
+  "profile": {
+    "face": {"shape": "square_oval", "jaw_presence": "medium", "cheekbone_presence": "medium"},
+    "features": {"visual_weight": "medium_high", "contrast": "high", "softness": "medium", "brow_presence": "strong", "eye_presence": "strong"},
+    "hair": {"density": "high", "texture": "straight_slight_wave", "length": "medium", "current_style": "middle_part"},
+    "photo_quality": {"lighting": "warm_indoor", "angle": "front", "confidence": 0.86},
+    "limitations": ["warm_lighting", "no_full_body"]
+  },
+  "plans": [
+    {"style_id": "korean_clean", "name": "韩系 Clean", "position": "most_suitable", "score": 0.91, "components": {"hairstyle": "korean_layered_middle_part", "hair_color": "natural_black", "eyewear": "thin_gunmetal_soft_square", "outfit": "clean_gray_white"}, "keywords": ["清爽", "年轻", "精致"], "reason": "你的发量充足、眉眼存在感较强，轻层次中分能保持清爽感。", "image_url": "/demo/images/korean-clean.jpg"},
+    {"style_id": "smart_mature", "name": "轻熟利落", "position": "more_mature", "score": 0.86, "components": {"hairstyle": "textured_side_part", "hair_color": "deep_brown", "eyewear": "thin_rectangular_titanium", "outfit": "structured_charcoal"}, "keywords": ["成熟", "可靠", "利落"], "reason": "更明显的额头和结构化轮廓会让整体气质更成熟。", "image_url": "/demo/images/smart-mature.jpg"},
+    {"style_id": "city_boy", "name": "City Boy", "position": "softer_relaxed", "score": 0.82, "components": {"hairstyle": "relaxed_middle_part", "hair_color": "soft_dark_brown", "eyewear": "transparent_gray", "outfit": "cream_olive_relaxed"}, "keywords": ["松弛", "自然", "文艺"], "reason": "柔和的配色和稍松弛的层次能降低整体锐利感。", "image_url": "/demo/images/city-boy.jpg"},
+    {"style_id": "urban_edgy", "name": "都市酷感", "position": "exploration", "score": 0.68, "components": {"hairstyle": "textured_exposed_forehead", "hair_color": "cool_black", "eyewear": "dark_rectangular", "outfit": "dark_jacket"}, "keywords": ["个性", "锋利", "时尚"], "reason": "保留眉眼存在感，再加入受控的深色和金属元素，形成探索方向。", "image_url": "/demo/images/urban-edgy.jpg"}
+  ],
+  "collage_url": "/demo/images/collage.jpg"
+}

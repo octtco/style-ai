@@ -1,0 +1,89 @@
+# 风格方向模板，不是固定最终造型。组件 ID 对应后续的组件库。
+- id: korean_clean
+  name: 韩系 Clean
+  vibe: [clean, youthful, refined]
+  components:
+    hairstyles: [korean_layered_middle_part, soft_curtain, light_choppy_fringe]
+    hair_colors: [natural_black, deep_brown]
+    eyewear: [thin_gunmetal_soft_square, clear_gray_frame, none]
+    outfits: [clean_gray_white, minimal_navy, light_knit]
+  fit: [medium_high_visual_weight, medium_high_hair_density, clean_goal]
+  image_direction: clean, youthful, polished, natural
+
+- id: smart_mature
+  name: 轻熟利落
+  vibe: [mature, clean, structured]
+  components:
+    hairstyles: [textured_side_part, soft_exposed_forehead, classic_side_part]
+    hair_colors: [natural_black, deep_brown]
+    eyewear: [thin_rectangular_titanium, gunmetal_frame, browline]
+    outfits: [structured_charcoal, clean_navy, knit_polo]
+  fit: [strong_feature_presence, medium_high_contrast, more_mature_goal]
+  image_direction: mature, reliable, structured, understated
+
+- id: city_boy
+  name: City Boy
+  vibe: [relaxed, artsy, natural]
+  components:
+    hairstyles: [long_korean_layers, relaxed_middle_part, soft_wavy_layers]
+    hair_colors: [natural_black, soft_dark_brown]
+    eyewear: [thin_silver_round_square, transparent_gray, light_titanium]
+    outfits: [cream_olive_relaxed, cardigan_layers, muted_blue_oxford]
+  fit: [medium_softness, relaxed_goal, medium_hair_length]
+  image_direction: natural, effortless, relaxed, slightly artsy
+
+- id: fresh_casual
+  name: 清爽休闲
+  vibe: [fresh, simple, friendly]
+  components:
+    hairstyles: [short_textured_crop, clean_short_layers, light_choppy_fringe]
+    hair_colors: [natural_black, dark_brown]
+    eyewear: [none, simple_thin_frame]
+    outfits: [plain_white_tshirt, navy_sweatshirt, simple_jacket]
+  fit: [low_maintenance_goal, medium_visual_weight, youthful_goal]
+  image_direction: fresh, simple, easy to maintain, friendly
+
+- id: minimalist
+  name: 极简质感
+  vibe: [minimal, calm, refined]
+  components:
+    hairstyles: [clean_middle_part, controlled_side_part, minimal_short_cut]
+    hair_colors: [natural_black, cool_black, deep_ash_brown]
+    eyewear: [thin_titanium, frameless, minimal_rectangular]
+    outfits: [black_white_clean, charcoal_overshirt, dark_navy_knit]
+  fit: [high_contrast, refined_goal, medium_visual_weight]
+  image_direction: minimal, calm, modern, refined
+
+- id: soft_gentle
+  name: 温柔柔和
+  vibe: [gentle, soft, approachable]
+  components:
+    hairstyles: [soft_middle_part, light_wavy_fringe, natural_layers]
+    hair_colors: [soft_black, natural_brown, muted_brown]
+    eyewear: [transparent_frame, thin_round_square, light_silver]
+    outfits: [soft_cream_knit, cardigan, muted_blue_shirt]
+  fit: [high_softness, low_medium_contrast, softer_goal]
+  image_direction: gentle, warm, soft, approachable
+
+- id: urban_edgy
+  name: 都市酷感
+  vibe: [edgy, sharp, fashionable]
+  components:
+    hairstyles: [textured_exposed_forehead, sharp_short_layers, wet_texture_part]
+    hair_colors: [cool_black, blue_black, dark_ash]
+    eyewear: [dark_rectangular, sharp_metal_frame, fashion_browline]
+    outfits: [dark_jacket, charcoal_layered, deep_blue_street]
+  fit: [high_contrast, exploration_goal, strong_feature_presence]
+  intensity: 0.55
+  image_direction: urban, sharp, fashionable, controlled intensity
+
+- id: classic_refined
+  name: 经典精致
+  vibe: [classic, refined, timeless]
+  components:
+    hairstyles: [classic_side_part, soft_slick_back, clean_exposed_forehead]
+    hair_colors: [natural_black, deep_brown]
+    eyewear: [browline, thin_gold_titanium, classic_rectangular]
+    outfits: [navy_blazer, knit_polo, tailored_trousers]
+  fit: [medium_high_contrast, mature_goal, structured_goal]
+  image_direction: classic, refined, timeless, polished
